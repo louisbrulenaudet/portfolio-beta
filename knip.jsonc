@@ -5,20 +5,8 @@
   "workspaces": {
     "apps/front-*": {
       "includeEntryExports": false,
-      "ignoreDependencies": [
-        "@tanstack/react-devtools!",
-        "@tanstack/react-query-devtools!",
-        "@tanstack/react-router-devtools!",
-        "@vitejs/devtools-oxc!",
-        "@vitejs/devtools-vite!",
-        "@vitejs/devtools-vitest!",
-        "tailwindcss!",
-      ],
-      "project": [
-        "**/*.{css,js,cjs,mjs,jsx,ts,cts,mts,tsx}!",
-        "!tests/helpers/**!",
-        "!vitest.setup.ts!",
-      ],
+      "ignoreDependencies": ["tailwindcss!"],
+      "project": ["**/*.{astro,css,js,cjs,mjs,jsx,ts,cts,mts,tsx}!"],
     },
     "apps/!(front-*)": {
       "includeEntryExports": false,
@@ -35,7 +23,7 @@
         "!.agents/**!",
       ],
       "ignoreBinaries": ["changeset!"],
-      "ignoreDependencies": ["@vitest/ui", "skills", "wrangler"],
+      "ignoreDependencies": ["skills", "wrangler"],
     },
     "packages/vitest-config": {
       "ignoreFiles": ["src/package-root.d.ts"],

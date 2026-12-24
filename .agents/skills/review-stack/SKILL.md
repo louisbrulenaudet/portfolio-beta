@@ -1,6 +1,6 @@
 ---
 name: review-stack
-description: "Stack review of one or more third-party tools (OXC, TanStack, Vite, cf, Sentry, pnpm, Claude Code...) against current official best practices, or of what a dependency bump brings (`bumped`): one parallel subagent per tool, verified findings, one consolidated plan in chat. USE WHEN: user runs /review-stack or explicitly asks for a dependency/stack review or a changelog review of updated dependencies. DO NOT USE WHEN: reviewing our code or design by domain (/review), a PR, or implementing features."
+description: "Stack review of one or more third-party tools (OXC, Astro, Vite, cf, Sentry, pnpm, Codex...) against current official best practices, or of what a dependency bump brings (`bumped`): one parallel subagent per tool, verified findings, one consolidated plan in chat. USE WHEN: user runs /review-stack or explicitly asks for a dependency/stack review or a changelog review of updated dependencies. DO NOT USE WHEN: reviewing our code or design by domain (/review), a PR, or implementing features."
 argument-hint: "<dep|family|all|changed[:ref]|bumped[:ref]>[,...] [focus]"
 disable-model-invocation: true
 ---
@@ -33,7 +33,7 @@ Run once, in the main thread, before any hunter:
 node .agents/skills/review-stack/scripts/preflight.mjs <selector>
 ```
 
-The first word of the arguments is the selector; the rest is the **focus**, which narrows every selected review (`/review-stack tanstack caching only`). The script reads only and prints to stdout:
+The first word of the arguments is the selector; the rest is the **focus**, which narrows every selected review (`/review-stack astro caching only`). The script reads only and prints to stdout:
 
 - no selector → the registry table and families; print it and stop.
 - unknown selector → the same table after an error; print it and stop.
@@ -49,7 +49,7 @@ Selectors: a dep `id`, a family, `all`, `changed` or `changed:<ref>`, `bumped` o
 - Read every release in the window, not only the last one: GitHub releases, `CHANGELOG.md`, or the vendor changelog named in the companion's Web fallback. A window that spans a major also reads the migration guide.
 - For each entry, search the repo for the surface it touches (API, config key, CLI flag, default, peer range). An entry with no repo surface stays out of Findings.
 - Classify what remains: an API, flag, or key the repo uses that the window removes or deprecates, or a default change that alters repo behavior, is **Critical**. A new API, option, or default that replaces repo code, config, a workaround, an override, or a doc statement is **Improvement**. A doc or comment that the window made stale is **Optional**.
-- Doc statements count: a rule, skill, or `AGENTS.md` line that describes the old behavior is a finding, with the twin `.cursor` file in the fix.
+- Doc statements count: a rule, skill, or `AGENTS.md` line that describes the old behavior is a finding.
 - The `pnpm` hunter checks each `overrides` and `minimumReleaseAgeExclude` entry against the lockfile and the registry: an override whose upstream now ships the fixed range, or an exclude whose pinned version is no longer in `pnpm-lock.yaml`, is an Improvement.
 - Coverage is partial by construction: say so in the Scope line, and list the `Uncovered catalog changes` there with the companion to add.
 
@@ -63,11 +63,11 @@ Selectors: a dep `id`, a family, `all`, `changed` or `changed:<ref>`, `bumped` o
 ## Run shape
 
 1. **Preflight** - run the script; keep its output.
-2. **Hunt** - launch one `general-purpose` subagent per selected dep (model `sonnet`), **all in a single message** so they run in parallel. Each prompt contains, verbatim: the *Ground truth*, *Evidence bar*, *Accepted choices*, *Severity*, *Smallest effective fix*, *Hunter return contract*, and *Anti-patterns* sections of this file, the *Bump mode* section when the preflight prints `Mode: bumped`, the dep's companion file, the dep's preflight block, the focus, and the other selected dep ids with their `Overlaps` lines. A single dep still gets its own subagent: doc dumps stay out of the main context, and the author is not the verifier.
+2. **Hunt** - launch one `docs-researcher` per selected dependency, within the session's configured concurrency limit. Each prompt contains, verbatim: the *Ground truth*, *Evidence bar*, *Accepted choices*, *Severity*, *Smallest effective fix*, *Hunter return contract*, and *Anti-patterns* sections of this file, the *Bump mode* section when the preflight prints `Mode: bumped`, the dep's companion file, the dep's preflight block, the focus, and the other selected dep ids with their `Overlaps` lines. A single dep still gets its own subagent: doc dumps stay out of the main context, and the author is not the verifier.
 3. **Verify** - in the main thread, per [Verification](#verification).
 4. **Report** - one reply, per [Output](#output).
 
-Without parallel subagents (e.g. Cursor), run the same hunter contract for each dep in turn, then verify and report exactly the same way.
+Without parallel subagents, run the same hunter contract for each dep in turn, then verify and report exactly the same way.
 
 ## Ground truth
 
@@ -102,7 +102,7 @@ Discriminator: does it break or defeat something, or only fall short of ideal? I
 
 ## Smallest effective fix
 
-Each finding names the narrowest change that resolves it: the exact key, value, file, or command. Fixes respect repo policy - `catalog:` for third-party deps, `workspace:*` internally, rule `quality/comments`, rule `core/guardrails`, generated files regenerated rather than hand-edited, `.claude/rules` edits mirrored in `.cursor/rules`. Note the trade-off in one clause when there is one.
+Each finding names the narrowest change that resolves it: the exact key, value, file, or command. Fixes respect repo policy - `catalog:` for third-party deps, `workspace:*` internally, rule `quality/comments`, rule `core/guardrails`, generated files regenerated rather than hand-edited. Note the trade-off in one clause when there is one.
 
 ## Hunter return contract
 

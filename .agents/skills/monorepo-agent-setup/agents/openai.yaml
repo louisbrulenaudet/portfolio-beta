@@ -1,5 +1,5 @@
 interface:
   display_name: "Monorepo Agent Setup"
-  short_description: "Agent tree layout and sync policy"
+  short_description: "Codex rules, hooks, permissions and skills"
 policy:
   allow_implicit_invocation: false

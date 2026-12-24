@@ -18,7 +18,7 @@ import type { AppEnv } from "./app-env";
 import { version } from "../package.json";
 import { corsMiddleware } from "./middlewares/cors";
 import { csrfMiddleware } from "./middlewares/csrf";
-import echoRoute from "./routes/echo";
+import emailRoute from "./routes/email";
 import healthRoute from "./routes/health";
 
 const API_TIMEOUT_MS = 15_000;
@@ -41,12 +41,16 @@ api.use(
   }),
 );
 
-api.use(
-  timeout(
-    API_TIMEOUT_MS,
-    () => new HTTPException(504, { message: "Gateway Timeout" }),
-  ),
-);
+api.use(async function gatewayDeadline(c, next) {
+  const controller = new AbortController();
+  c.set("deadlineSignal", controller.signal);
+  const enforce = timeout(API_TIMEOUT_MS, () => {
+    const error = new HTTPException(504, { message: "Gateway Timeout" });
+    controller.abort(error);
+    return error;
+  });
+  return await enforce(c, next);
+});
 
 api.use(
   bodyLimit({
@@ -65,31 +69,10 @@ api.use(async function devPrettyJson(c, next) {
   return await next();
 });
 
-api.use("/echo", async function hideEchoInProduction(c, next) {
-  if (c.env.ENVIRONMENT === AppEnvironment.PRODUCTION) {
-    // Hono would turn c.notFound() into a 405 advertising POST on a GET.
-    throw new HTTPException(404, { message: "Not Found" });
-  }
-  return await next();
-});
-
-api.route("/echo", echoRoute);
+api.route("/email", emailRoute);
 api.route("/health", healthRoute);
 
 app.route("/api/v1", api);
-
-app.get("/", (c) =>
-  c.json(
-    {
-      message: "Worker API",
-      version: c.env.CF_VERSION_METADATA.id,
-    },
-    200,
-    {
-      "Cache-Control": "public, max-age=3600",
-    },
-  ),
-);
 
 app.notFound(notFoundHandler);
 app.onError(errorHandler);

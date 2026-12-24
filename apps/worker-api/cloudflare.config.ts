@@ -64,7 +64,7 @@ const DEPLOYMENTS: Record<
   production: {
     name: "worker-api-production",
     environment: "production",
-    corsOrigins: "",
+    corsOrigins: "https://louisbrulenaudet.com",
     sentryDsn: bindings.secret(),
     previewUrls: true,
     observability: DEPLOYED_OBSERVABILITY,
@@ -80,6 +80,8 @@ const TEST: Deployment = {
 const PREVIEW: Deployment = {
   ...DEPLOYMENTS.production,
   environment: "preview",
+  // Set the account-specific frontend allowlist before enabling previews.
+  corsOrigins: "",
   sentryDsn: bindings.text(""),
   observability: {
     enabled: true,
@@ -113,6 +115,8 @@ function selectDeployment({ mode, isPreview }: ConfigContext): Deployment {
 export default defineConfig({
   worker: (ctx) => {
     const deployment = selectDeployment(ctx);
+    const secret = (fake: string) =>
+      ctx.mode === "test" ? bindings.text(fake) : bindings.secret();
     return {
       name: deployment.name,
       entrypoint,
@@ -123,6 +127,10 @@ export default defineConfig({
       env: {
         ENVIRONMENT: bindings.text(deployment.environment),
         CORS_ORIGINS: bindings.text(deployment.corsOrigins),
+        CLOUDFLARE_TURNSTILE_SECRET_KEY: secret("test-secret"),
+        RESEND_API_KEY: secret("test-api-key"),
+        CONTACT_EMAIL_FROM: secret("from@example.com"),
+        CONTACT_EMAIL_RECIPIENT: secret("to@example.com"),
         SENTRY_DSN: deployment.sentryDsn,
         CF_VERSION_METADATA: bindings.versionMetadata(),
       },

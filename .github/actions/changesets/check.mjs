@@ -11,8 +11,13 @@ function format(severity, { file, rule, message, help }) {
 }
 
 if (
-  spawnSync("git", ["rev-parse", "--verify", "--quiet", `${BASE_REF}^{commit}`])
-    .status !== 0
+  spawnSync(
+    "git",
+    ["rev-parse", "--verify", "--quiet", `${BASE_REF}^{commit}`],
+    {
+      stdio: "ignore",
+    },
+  ).status !== 0
 ) {
   console.error(
     `${BASE_REF} is missing. Run \`git fetch origin main\`, then retry.`,

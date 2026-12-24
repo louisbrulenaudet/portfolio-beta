@@ -160,6 +160,17 @@ describe("CORS and CSRF middleware", () => {
 
   it.each([
     {
+      name: "a disallowed sibling despite same-site metadata",
+      headers: {
+        Origin: "https://sibling.example",
+        "Sec-Fetch-Site": "same-site",
+      },
+    },
+    {
+      name: "only same-origin metadata",
+      headers: { "Sec-Fetch-Site": "same-origin" },
+    },
+    {
       name: "a disallowed Origin",
       headers: {
         Origin: "https://evil.example",

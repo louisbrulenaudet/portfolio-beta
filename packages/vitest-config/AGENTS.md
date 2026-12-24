@@ -17,8 +17,7 @@ packages/vitest-config/
 ├── package.json
 ├── turbo.json        # tags: ["config"]
 ├── README.md
-├── AGENTS.md
-└── CLAUDE.md
+└── AGENTS.md
 ```
 
 No `check-types` script (same model as `@repo/typescript-config`): consuming apps typecheck their Vitest configs.
@@ -79,7 +78,7 @@ export default defineWorkersConfig(
 | **Unit** | `defineWorkersConfig` / `@cloudflare/vitest-plugin` (tests inside workerd) | Handlers, helpers, single-Worker routes via `exports.default.fetch` / `env` from `cloudflare:workers` |
 | **Integration** | Wrangler `createTestHarness()` from **Node** Vitest | Multi-Worker production builds, gateway to worker-* RPC, bindingOverrides, MSW/Playwright |
 
-`front-*` always uses `defineNodeConfig`; never attach `cloudflareTest` or the harness to the SPA for unit suites.
+`front-*` always uses `defineNodeConfig`; never attach `cloudflareTest` or the harness to the frontend for unit suites.
 
 ## Multi-Worker integration (when to add createTestHarness)
 

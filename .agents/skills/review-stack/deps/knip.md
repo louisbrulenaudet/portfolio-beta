@@ -3,7 +3,7 @@ id: knip
 summary: knip.jsonc passes, suppressions, production pass, agent reporter
 families: [toolchain]
 packages: [knip]
-paths: [knip.jsonc, .claude/rules/quality/knip.md]
+paths: [knip.jsonc, .codex/instructions/quality/knip.md]
 ---
 
 # Knip
@@ -22,7 +22,7 @@ Knip across workspaces: unused file/export/dependency detection accuracy, suppre
 - [knip.jsonc](../../../../knip.jsonc) - workspace entries, `treatConfigHintsAsErrors`, `includeEntryExports`, per-workspace overrides
 - Root scripts in [package.json](../../../../package.json): `knip`, `knip:production` (`--production --strict`), `knip:agent` (`--reporter symbols`)
 - Gate position inside `pnpm run ci`; `@internal` tagging convention for test-only exports
-- [.claude/rules/quality/knip.md](../../../../.claude/rules/quality/knip.md) ↔ `.cursor/rules/quality/knip.mdc` (per-override rationale lives there)
+- [.codex/instructions/quality/knip.md](../../../../.codex/instructions/quality/knip.md) (per-override rationale lives there)
 
 ## Probe
 
@@ -47,5 +47,5 @@ Gates failing; dead code masked and shipping in production builds.
 
 ## Accepted
 
-- Every override justified in [.claude/rules/quality/knip.md](../../../../.claude/rules/quality/knip.md); `knip.jsonc` stays comment-free by policy.
+- Every override justified in [.codex/instructions/quality/knip.md](../../../../.codex/instructions/quality/knip.md); `knip.jsonc` stays comment-free by policy.
 - `knip:agent` (`--reporter symbols`) restates Knip's default reporter on purpose: the script name is the stable agent entry point, and pinning the reporter keeps its output shape fixed if the default changes.

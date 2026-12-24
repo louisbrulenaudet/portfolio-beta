@@ -1,0 +1,122 @@
+---
+import { Image } from "astro:assets";
+import computerLightImage from "@/assets/computer-light.webp";
+
+import BlogPostGrid from "@/components/blog/BlogPostGrid.astro";
+import Hero from "@/components/index/Hero.astro";
+import BaseHead from "@/components/layout/BaseHead.astro";
+import Footer from "@/components/layout/Footer.astro";
+import Header from "@/components/layout/Header.astro";
+import SkipLink from "@/components/ui/SkipLink.astro";
+import { config } from "@/config";
+import { INDEX_BLOG_POSTS_LIMIT } from "@/constants/blog";
+import { getSiteGraph } from "@/data/site-graph";
+import { certifications } from "@/data/site-graph-person";
+import { getBlogPageData } from "@/utils/blog";
+import { serializeJsonLd } from "@/utils/serialize-json-ld";
+import { buildBlogPostingItemList } from "@/utils/structured-data";
+
+const { posts, allTags } = await getBlogPageData();
+const displayedPosts = posts.slice(0, INDEX_BLOG_POSTS_LIMIT);
+---
+
+<!doctype html>
+<html lang="fr" dir="ltr" class="bg-background">
+  <head>
+    <BaseHead
+      title={config.homeTitle}
+      description={config.siteDescription}
+      ogType="website"
+    />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={serializeJsonLd({
+        "@context": "https://schema.org",
+        "@graph": getSiteGraph(config),
+      })}
+    />
+    {displayedPosts.length > 0 && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={serializeJsonLd(
+          buildBlogPostingItemList(
+            config.siteUrl,
+            displayedPosts,
+            "Articles récents",
+          ),
+        )}
+      />
+    )}
+    <slot name="head" />
+  </head>
+  <body class="bg-background">
+    <SkipLink href="#main" />
+    <Header />
+    <main id="main" class="mb-30 w-full">
+      <Hero />
+      <div class="mx-auto mb-20 max-w-7xl px-4 pt-20 sm:px-6 md:pt-20 lg:px-8">
+        <BlogPostGrid posts={displayedPosts} belowFold allTags={allTags} />
+      </div>
+      <div class="mx-auto mb-10 max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex w-full flex-col overflow-hidden rounded-[30px] bg-secondary text-center lg:flex-row">
+          <div class="mt-[27px] ml-[25px] w-[55%] rounded-[30px] text-left max-lg:mx-auto max-lg:w-full">
+            <h2 class="mr-10 mb-4 ml-[25px] pt-[45px] text-2xl font-semibold text-foreground">
+              À propos de mon parcours
+            </h2>
+            <p class="mr-10 ml-[25px] w-full text-base font-normal text-foreground max-lg:mx-auto max-lg:px-[25px]">
+              Diplômé du Master 2 Fiscalité de l’entreprise de l’Université
+              Dauphine-PSL, je conçois des outils de recherche d’information
+              pour les juristes. J’utilise le traitement automatique du langage
+              pour analyser des documents juridiques et fiscaux.
+            </p>
+            <details class="mx-6 my-5 text-base">
+              <summary class="cursor-pointer">Certifications</summary>
+              <ul class="mt-3 space-y-2">
+                {certifications.map((certificate) => (
+                  <li>
+                    {certificate.name} — {certificate.issuedBy.name}{" "}
+                    <time datetime={certificate.datePublished}>
+                      {certificate.datePublished.slice(0, 4)}
+                    </time>
+                  </li>
+                ))}
+              </ul>
+            </details>
+            <p class="mx-6 mb-6">
+              <a
+                href="/vcards/v-card.vcf"
+                rel="noopener"
+                download={`${config.authorName} - Carte de visite`}
+                aria-label="Télécharger la vCard"
+                class="text-base font-normal text-foreground hover:underline"
+              >
+                Télécharger la vCard
+              </a>
+              .
+            </p>
+          </div>
+          <div class="mt-[50px] w-[45%] max-lg:w-full">
+            <Image
+              src={computerLightImage}
+              alt="Ordinateur de présentation Lemone"
+              widths={[540, 680, 960, 1300]}
+              sizes="auto, (min-width: 1280px) 540px, (min-width: 1024px) 45vw, 100vw"
+              format="webp"
+              loading="lazy"
+              class="w-full"
+              draggable="false"
+              decoding="async"
+            />
+          </div>
+        </div>
+      </div>
+    </main>
+    <Footer />
+    <script>
+      import "../scripts/partials/navbar.component.ts";
+    </script>
+    <slot name="scripts" />
+  </body>
+</html>

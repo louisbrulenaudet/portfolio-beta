@@ -141,7 +141,7 @@ Configured in `pnpm-workspace.yaml`:
 |---------|---------|
 | `strictDepBuilds: true` | Block lifecycle scripts unless explicitly allowed |
 | `permissions` | Per-package capabilities: `build` allows (`true`) or denies (`false`) install scripts, `skills` links the agent skills a direct dependency ships. Replaces `allowBuilds`, which pnpm still reads |
-| `skills.dirs` | Leave the defaults. pnpm 12.30 links approved skills in both `.agents/skills` and `.claude/skills`. Only a global config can select individual directories. |
+| `skills.dirs` | Keep project skills under `.agents/skills`. Individual directory selection belongs to global pnpm configuration. |
 | `trustPolicy: no-downgrade` | Reject installs that would downgrade package trust/provenance |
 | `blockExoticSubdeps: true` | Block exotic (non-registry) transitive dependencies |
 | `minimumReleaseAgeStrict: true` | Makes pnpm's default 24-hour cooldown (`minimumReleaseAge` unset) strict: an install that needs a version younger than 24 hours fails instead of taking it |

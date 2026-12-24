@@ -1,0 +1,23 @@
+---
+import { getTagUrl } from "@/utils/blog";
+
+interface Props {
+  tags?: string[];
+}
+
+const { tags } = Astro.props;
+---
+
+{tags && tags.length > 0 && (
+  <div lang="fr" class="flex items-center justify-center space-x-2 font-light">
+    {tags.map((t: string) => (
+      <a
+        href={getTagUrl(t)}
+        class="hover-underline-animated text-foreground-secondary underline-offset-4 transition-colors duration-200 hover:text-foreground"
+        aria-label={`Voir tous les articles tagués ${t}`}
+      >
+        {t}
+      </a>
+    ))}
+  </div>
+)}

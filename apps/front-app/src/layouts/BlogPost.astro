@@ -1,0 +1,251 @@
+---
+import type { MarkdownHeading } from "astro";
+import type { CollectionEntry } from "astro:content";
+import "../styles/article.css";
+import { Picture } from "astro:assets";
+import Link from "@/assets/svg/link.svg";
+import BlogPostGrid from "@/components/blog/BlogPostGrid.astro";
+import BlogPostStructuredData from "@/components/blog/BlogPostStructuredData.astro";
+import BlogPostTags from "@/components/blog/BlogPostTags.astro";
+import BaseHead from "@/components/layout/BaseHead.astro";
+import Footer from "@/components/layout/Footer.astro";
+import Header from "@/components/layout/Header.astro";
+import SkipLink from "@/components/ui/SkipLink.astro";
+import { config } from "@/config";
+import { getBlogPageData, getFullPostUrl } from "@/utils/blog";
+import { formatDate } from "@/utils/date";
+import { formatPageTitle } from "@/utils/title";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  headings: MarkdownHeading[];
+}
+
+const { post, headings } = Astro.props;
+const {
+  title,
+  lang,
+  description,
+  subtitle,
+  pubDate,
+  updatedDate,
+  bannerImage,
+  bannerAlt,
+  tags,
+  keywords,
+  author,
+  wordCount,
+} = post.data;
+const sections = headings.filter((heading) => heading.depth === 2);
+const words =
+  wordCount ??
+  post.body?.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu)?.length;
+const minutes = words ? Math.ceil(words / 200) : undefined;
+const contentsLabel = lang === "en" ? "On this page" : "Sommaire";
+const relatedTitle = lang === "en" ? "Other articles" : "Autres articles";
+const bannerImageObj = bannerImage ?? null;
+const bannerMaxWidth = 1536;
+const bannerCappedHeight = bannerImageObj
+  ? Math.round((bannerMaxWidth * bannerImageObj.height) / bannerImageObj.width)
+  : 0;
+const postUrl = getFullPostUrl(post.id, config.siteUrl);
+
+const { posts, allTags } = await getBlogPageData();
+function relevance(candidate: CollectionEntry<"blog">) {
+  const sharedTopic = candidate.data.tags?.some((tag) => tags?.includes(tag));
+  return (sharedTopic ? 2 : 0) + Number(candidate.data.lang === lang);
+}
+const otherPosts = posts
+  .filter((candidate) => candidate.id !== post.id)
+  .toSorted((a, b) => relevance(b) - relevance(a))
+  .slice(0, 3);
+---
+
+<!doctype html>
+<html lang={lang} dir="ltr" class="bg-background">
+  <head>
+    <BaseHead
+      title={formatPageTitle(title)}
+      description={description}
+      image={bannerImageObj ?? undefined}
+      imageAlt={bannerAlt}
+      author={author}
+      lang={lang}
+      ogType="article"
+    />
+    <meta property="article:published_time" content={pubDate.toISOString()} />
+    {updatedDate && (
+      <meta
+        property="article:modified_time"
+        content={updatedDate.toISOString()}
+      />
+    )}
+    <meta property="article:author" content={`${config.siteUrl}/#person`} />
+    {tags &&
+      tags.length > 0 &&
+      tags.map((tag: string) => <meta property="article:tag" content={tag} />)}
+    {tags?.[0] && <meta property="article:section" content={tags[0]} />}
+    <BlogPostStructuredData
+      siteUrl={config.siteUrl}
+      postUrl={postUrl}
+      post={post}
+      minutes={minutes}
+      relatedTitle={relatedTitle}
+      otherPosts={otherPosts}
+    />
+    <slot name="head" />
+  </head>
+  <body class="bg-background">
+    <SkipLink href="#main" />
+    <Header />
+    <main id="main" class="article-main relative bg-background pt-30">
+      <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-4">
+        <article class="mb-20 w-full text-center text-foreground">
+          <header class="mb-8">
+            <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-base">
+              <time class="font-semibold" datetime={pubDate.toISOString()}>
+                {formatDate(pubDate, lang)}
+              </time>
+              <BlogPostTags tags={tags} />
+              {minutes && (
+                <time datetime={`PT${minutes}M`}>
+                  {minutes} {lang === "en" ? "min read" : "min de lecture"}
+                </time>
+              )}
+            </div>
+            {updatedDate && updatedDate > pubDate && (
+              <p class="mt-2 text-sm text-foreground-secondary">
+                {lang === "en" ? "Updated" : "Mis à jour le"}{" "}
+                <time datetime={updatedDate.toISOString()}>
+                  {formatDate(updatedDate, lang)}
+                </time>
+              </p>
+            )}
+          </header>
+
+          <h1
+            lang={lang}
+            class="mt-10 mb-10 text-3xl font-medium text-balance text-foreground sm:text-4xl lg:text-6xl"
+          >
+            {title}
+          </h1>
+          {subtitle && (
+            <p lang={lang} class="mb-10 lg:mb-15">
+              {subtitle}
+            </p>
+          )}
+
+          {bannerImageObj && (
+            <Picture
+              src={bannerImageObj}
+              alt={bannerAlt ?? title}
+              class="mx-auto mt-3 mb-3 w-full rounded-xl object-cover sm:mt-10"
+              draggable="false"
+              formats={["avif"]}
+              fallbackFormat="webp"
+              loading="eager"
+              decoding="async"
+              width={bannerMaxWidth}
+              height={bannerCappedHeight}
+              fetchpriority="high"
+            />
+          )}
+
+          <hr class="mx-auto mt-10 mb-4 max-w-xl border-t border-secondary sm:mt-15" />
+          <div class="font-small mx-auto flex max-w-xl flex-col items-center justify-between gap-3 sm:flex-row sm:gap-4">
+            <span class="text-base text-foreground">
+              {lang === "en" ? "Written by" : "Écrit par"}{" "}
+              <a href="/" class="font-semibold hover:underline">
+                {author}
+              </a>
+            </span>
+            <div class="flex items-center gap-4">
+              <div class="relative flex flex-col items-end gap-1 sm:items-end">
+                <button
+                  type="button"
+                  class="copy-link-button flex cursor-pointer items-center gap-1 border-none bg-transparent text-base text-foreground transition-opacity duration-200 hover:opacity-70 focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <Link class="h-6 w-6 fill-current" aria-hidden="true" />
+                  <span>{lang === "en" ? "Copy link" : "Copier le lien"}</span>
+                </button>
+                <span
+                  class="copy-feedback pointer-events-none absolute top-full mt-1 rounded-lg bg-secondary px-2 py-1 text-xs whitespace-nowrap text-foreground opacity-0 transition-opacity duration-200"
+                  aria-live="polite"
+                ></span>
+              </div>
+            </div>
+          </div>
+
+          {sections.length >= 3 && (
+            <nav
+              aria-label={contentsLabel}
+              class="mx-auto mt-10 max-w-xl border-y border-secondary py-5 text-left"
+            >
+              <p class="font-semibold">{contentsLabel}</p>
+              <ol class="mt-3 list-decimal space-y-2 pl-5">
+                {sections.map(({ slug, text }) => (
+                  <li>
+                    <a href={`#${slug}`} class="underline underline-offset-4">
+                      {text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+          <section
+            lang={lang}
+            class="article-body mx-auto mt-10 max-w-xl text-center sm:mt-15"
+          >
+            <slot />
+          </section>
+        </article>
+      </div>
+      <div
+        id="citations"
+        data-testid="citations"
+        class="max-w-15xl mt-12 w-full scroll-mt-20"
+      >
+        <div class="mx-auto max-w-5xl rounded-none bg-secondary px-6 py-8 md:px-8 md:py-12 lg:rounded-lg">
+          <div class="flex flex-col gap-6 px-4 md:px-8 lg:px-40">
+            <div class="flex flex-wrap items-center gap-2">
+              {keywords &&
+                keywords.length > 0 &&
+                keywords.map((keyword: string) => (
+                  <span class="rounded-full bg-quaternary px-4 py-2 text-xs font-light text-foreground">
+                    {keyword}
+                  </span>
+                ))}
+              <span class="rounded-full bg-quaternary px-4 py-2 text-xs font-light text-foreground">
+                {pubDate.getFullYear()}
+              </span>
+            </div>
+            <div data-testid="author-list" class="flex flex-col gap-1">
+              <h2 class="text-sm font-normal text-foreground opacity-70">
+                {lang === "en" ? "Author" : "Auteur"}
+              </h2>
+              <p class="text-base font-normal text-foreground">{author}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      {otherPosts.length > 0 && (
+        <div class="mx-auto mt-20 mb-20 max-w-7xl px-4 sm:px-6 lg:px-8">
+          <BlogPostGrid
+            posts={otherPosts}
+            pageTitle={relatedTitle}
+            titleLang={lang}
+            belowFold
+            allTags={allTags}
+          />
+        </div>
+      )}
+    </main>
+    <Footer />
+    <script>
+      import "../scripts/partials/navbar.component.ts";
+      import "../scripts/blog/sharesheet.ts";
+    </script>
+    <slot name="scripts" />
+  </body>
+</html>

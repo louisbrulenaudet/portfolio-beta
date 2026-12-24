@@ -1,7 +1,6 @@
 ---
 id: ci
 summary: GitHub Actions gate, CD, release and Preview workflows, workflow hardening, caches and artifacts trust, Vite+ hooks, Dependabot
-model: sonnet
 ---
 
 # CI
@@ -10,7 +9,7 @@ Does every workflow check what it claims, run least-privilege, resist untrusted 
 
 ## Ground truth
 
-- Rules: [ops/ci](../../../../.claude/rules/ops/ci.md) (read Expression contexts and Invariants first), [ops/cd](../../../../.claude/rules/ops/cd.md), [ops/release](../../../../.claude/rules/ops/release.md), [ops/previews](../../../../.claude/rules/ops/previews.md), [core/turborepo](../../../../.claude/rules/core/turborepo.md).
+- Rules: [ops/ci](../../../../.codex/instructions/ops/ci.md) (read Expression contexts and Invariants first), [ops/cd](../../../../.codex/instructions/ops/cd.md), [ops/release](../../../../.codex/instructions/ops/release.md), [ops/previews](../../../../.codex/instructions/ops/previews.md), [core/turborepo](../../../../.codex/instructions/core/turborepo.md).
 - [hooks/AGENTS.md](../../../../hooks/AGENTS.md); skill `cf` for `--prebuilt`, `--mode`, and `--dry-run`.
 - GitHub [Security hardening for GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use) for anything the rules do not already state.
 - For supply-chain depth: [security-audit/SUPPLY-CHAIN-AND-RELEASE.md](../../security-audit/SUPPLY-CHAIN-AND-RELEASE.md) (Core discipline, Validation) - read, never edit.
@@ -45,6 +44,6 @@ Turbo task definitions and `--affected` semantics belong to `review-stack turbor
 
 ## Accepted
 
-- The serial local `ci` chain vs parallel CI steps, audit on `pull_request` only, one job with `parallel:`: rule [ops/ci](../../../../.claude/rules/ops/ci.md).
-- No scanner added "for completeness" without a concrete threat and owner: rule [ops/ci](../../../../.claude/rules/ops/ci.md).
+- The serial local `ci` chain vs parallel CI steps, audit on `pull_request` only, one job with `parallel:`: rule [ops/ci](../../../../.codex/instructions/ops/ci.md).
+- No scanner added "for completeness" without a concrete threat and owner: rule [ops/ci](../../../../.codex/instructions/ops/ci.md).
 - Environment protection rules and branch protection are GitHub settings: Needs validation, never a finding.

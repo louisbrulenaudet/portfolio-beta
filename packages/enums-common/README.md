@@ -1,6 +1,6 @@
 # @repo/enums-common
 
-Shared constrained string values - HTTP methods, CORS headers, app environments - so Zod schemas, Workers, and the SPA agree on the same literals without duplicating them. Each set is an `as const` object with a derived union type, never a TypeScript `enum` (`erasableSyntaxOnly` forbids runtime enum emit). A set belongs here once a second app or a shared DTO uses it; until then it stays in `apps/*/src/enums/`.
+Shared constrained string values - HTTP methods, CORS headers, app environments - so Zod schemas, Workers, and the frontend agree on the same literals without duplicating them. Each set is an `as const` object with a derived union type, never a TypeScript `enum` (`erasableSyntaxOnly` forbids runtime enum emit). A set belongs here once a second app or a shared DTO uses it; until then it stays in `apps/*/src/enums/`.
 
 ## Usage
 

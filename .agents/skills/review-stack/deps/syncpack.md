@@ -22,7 +22,7 @@ syncpack: specifier enforcement (`catalog:` vs `workspace:*`), version-drift det
 - syncpack config at repo root (locate the actual file: `.syncpackrc*` / `syncpack.config.*`)
 - Root scripts in [package.json](../../../../package.json): `deps:check`, `deps:fix`, `deps:format`, `deps:format:check`, and their position in `pnpm run ci`
 - [pnpm-workspace.yaml](../../../../pnpm-workspace.yaml) `catalog:` as canonical source; per-package specifiers (peer-range exemptions)
-- Dependency-workflow docs under `.claude/rules/quality/` ↔ `.cursor` twin
+- Dependency-workflow docs under `.codex/instructions/quality/`
 
 ## Probe
 
@@ -31,7 +31,7 @@ Read the config; run `pnpm deps:check` and `pnpm deps:format:check`.
 ## Axes
 
 - **Specifier policy**: rules enforce exactly the repo contract - third-party `catalog:`, internal `@repo/**` `workspace:*`, peer ranges exempt; violations fail `deps:check`.
-- **Drift detection**: groups catch same-intent packages diverging (React/TanStack families, oxlint toolchain), defined deliberately rather than defaults alone.
+- **Drift detection**: groups catch same-intent packages diverging (oxlint toolchain), defined deliberately rather than defaults alone.
 - **Formatting automation**: field ordering via `syncpack format`; `deps:format:check` wired into CI and the `//#deps:format:check` root task; `deps:fix` safe to run blindly.
 - **Catalog interplay**: syncpack rules and pnpm `catalogMode: prefer` reinforce each other; no double source of truth.
 - **Version currency**: renamed rules/options adopted; deprecated config removed.

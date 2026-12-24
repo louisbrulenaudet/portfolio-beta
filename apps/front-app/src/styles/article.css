@@ -1,0 +1,114 @@
+.article-body h2,
+.article-body h3,
+.article-body h4 {
+  scroll-margin-top: 6rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+.article-body h2 {
+  font-size: 2.3rem;
+  line-height: 2.8rem;
+  letter-spacing: 0.009em;
+  padding: 4rem 0rem;
+  text-wrap: balance;
+}
+
+.article-body h3,
+.article-body h4,
+.article-body p,
+.article-body ul,
+.article-body blockquote,
+.article-body .download {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: left;
+}
+
+.article-body h3 {
+  font-size: 1.875rem;
+  line-height: 1.1em;
+  margin: 4rem 0rem 2rem 0rem;
+}
+
+.article-body h4 {
+  font-size: 1.375rem;
+  line-height: 1.02em;
+  margin: 2rem 0rem 1rem 0rem;
+}
+
+.article-body iframe {
+  width: 100%;
+  height: auto;
+}
+
+.article-body a {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.article-body b,
+.article-body strong {
+  font-weight: 600;
+}
+
+.article-body img {
+  border-radius: 15px;
+  object-fit: cover;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 1rem;
+  max-width: 100%;
+  width: 100%;
+}
+
+.article-body p {
+  font-size: 1.1rem;
+  font-weight: 300;
+  line-height: 1.75rem;
+  margin-bottom: 2rem;
+}
+
+.article-body ul {
+  margin: 15px 0px;
+  margin-bottom: var(--article-margin-bottom);
+}
+
+.article-body ul li {
+  list-style-type: disc;
+  list-style-position: inside;
+  line-height: 1.75rem;
+  font-weight: 300;
+  font-size: 1.1rem;
+}
+
+.article-body blockquote {
+  border-left: 3px solid;
+  font-style: italic;
+  margin: 1.4em 0px;
+  padding-left: 16px;
+}
+
+.article-body .divider {
+  text-align: center;
+}
+
+.article-body .divider svg {
+  margin: 30px 0px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 80px;
+}
+
+/* Mobile (max-width: 768px) */
+@media only screen and (max-width: 768px) {
+  .article-body p,
+  .article-body ul,
+  .article-body blockquote,
+  .article-body .download,
+  .article-footer,
+  aside {
+    margin-bottom: var(--article-margin-bottom);
+  }
+}

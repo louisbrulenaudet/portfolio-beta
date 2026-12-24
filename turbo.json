@@ -21,13 +21,13 @@
       "signature": true
     },
     // Prepended to each task's inputs; never add OXC configs here (core/turborepo).
-    "inputs": ["pnpm-workspace.yaml"],
+    "inputs": ["pnpm-workspace.yaml", "!**/.env*.example"],
     "passThroughEnv": [
       "CI",
       "NODE_ENV",
       "NODE_COMPILE_CACHE",
       "NODE_DISABLE_COMPILE_CACHE",
-      // Else os.tmpdir() is /tmp, where Miniflare cannot mkdir in the Claude Code sandbox.
+      // Else os.tmpdir() is /tmp, where Miniflare cannot mkdir in the Codex sandbox.
       "TMPDIR",
       // Without the log/registry paths, sandboxed wrangler hits EPERM in ~/.wrangler.
       "WRANGLER_SEND_METRICS",
@@ -135,16 +135,17 @@
     "transit": {
       "description": "No-op graph edge that propagates dependency source changes.",
       "dependsOn": ["^transit"],
-      "inputs": ["$TURBO_DEFAULT$", "!README.md", "!AGENTS.md", "!CLAUDE.md"]
+      "inputs": ["$TURBO_DEFAULT$", "!README.md", "!AGENTS.md"]
     },
     "check-types": {
       "description": "Type-check with tsc --noEmit.",
       "dependsOn": ["transit", "types"],
-      "inputs": ["$TURBO_DEFAULT$", "!README.md", "!AGENTS.md", "!CLAUDE.md"],
+      "inputs": ["$TURBO_DEFAULT$", "!README.md", "!AGENTS.md"],
       "outputs": ["node_modules/.tmp/*.tsbuildinfo"]
     },
     "types": {
       "description": "Generate .cloudflare/types/index.d.ts from cloudflare.config.ts (cf workers types).",
+      "env": ["!PUBLIC_*", "!VITE_*"],
       "inputs": ["cloudflare.config.ts"],
       "outputs": [".cloudflare/types/**"]
     },
@@ -155,7 +156,6 @@
         "$TURBO_DEFAULT$",
         "!README.md",
         "!AGENTS.md",
-        "!CLAUDE.md",
         "!tests/**",
         "!vitest.config.*",
         "!vitest.setup.*"
@@ -166,7 +166,7 @@
     "test": {
       "description": "Run Vitest (Workers pool for worker-* apps; Node for front-*).",
       "dependsOn": ["transit"],
-      "inputs": ["$TURBO_DEFAULT$", "!README.md", "!AGENTS.md", "!CLAUDE.md"],
+      "inputs": ["$TURBO_DEFAULT$", "!README.md", "!AGENTS.md"],
       "outputs": [],
       "passThroughEnv": [
         "AI_AGENT",

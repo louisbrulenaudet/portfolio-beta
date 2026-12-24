@@ -40,7 +40,7 @@ jobs:
     # Cloudflare and GitHub tokens are step-scoped below - install never sees them,
     # and deploy-previews.sh unsets them around every build.
     env:
-      VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
+      PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 
     steps:

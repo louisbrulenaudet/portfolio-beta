@@ -1,0 +1,17 @@
+/* TEAM */
+	Creator: Louis Brulé Naudet
+	Contact: contact [at] louisbrulenaudet.com
+	Twitter: @BruleNaudet
+	Location: Paris, France
+
+/* THANKS */
+	Frameworks: Astro 7
+	Libraries: Zod, Sharp, Tailwind CSS v4, @astrojs/rss, @astrojs/sitemap, Hugging Face
+	Tools: Codex, pnpm, Turborepo, Oxc, GitHub, Cloudflare
+
+/* SITE */
+	Standards: HTML5, CSS3, JavaScript ES6+, TypeScript
+	Language: English / French
+	Doctype: HTML5
+	LLM-friendly index: /llms.txt
+	Sitemap: /sitemap-index.xml

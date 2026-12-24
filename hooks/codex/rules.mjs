@@ -4,7 +4,7 @@ import { matchesGlob, resolve } from "node:path";
 import { localPath, root } from "./paths.mjs";
 
 const budget = 32 * 1024;
-const rules = ".claude/rules";
+const rules = ".codex/instructions";
 const guidePattern = /^(?:(?:apps|packages)\/[\w.-]+|hooks)\/AGENTS\.md$/u;
 
 // Node globstars skip dot directories. Encode a leading dot on both sides.

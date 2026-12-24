@@ -3,7 +3,7 @@
 set -u
 
 cat >/dev/null 2>&1 || true
-ROOT="${CURSOR_PROJECT_DIR:-${CLAUDE_PROJECT_DIR:-.}}"
+ROOT="${CODEX_PROJECT_DIR:-.}"
 cd "$ROOT" 2>/dev/null || exit 0
 
 NL=$(printf '\nx')
@@ -47,10 +47,5 @@ fi
 
 [ -n "$NOTES" ] || exit 0
 TEXT="Session checks:${NL}${NOTES}"
-if [ -n "${CURSOR_PROJECT_DIR:-}" ]; then
-  command -v jq >/dev/null 2>&1 || exit 0
-  jq -nc --arg c "$TEXT" '{additional_context: $c}'
-  exit 0
-fi
 printf '%s' "$TEXT"
 exit 0

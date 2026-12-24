@@ -7,7 +7,7 @@ HOOK_LIB="${0%/*}/../lib"
 }
 . "$HOOK_LIB/guard.sh"
 
-BLOCK_MSG="Blocked: this command would stage/commit a secret file (.env / .dev.vars / *.pem / *.key / credentials). Never commit secrets - see .cursor/rules/core/guardrails.mdc and .claude/rules/core/guardrails.md. Confirm the file is git-ignored and stage only non-secret files."
+BLOCK_MSG="Blocked: this command would stage/commit a secret file (.env / .dev.vars / *.pem / *.key / credentials). Never commit secrets - see .codex/instructions/core/guardrails.md. Confirm the file is git-ignored and stage only non-secret files."
 
 is_secret_path() {
   sp=${1##*/}

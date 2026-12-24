@@ -3,7 +3,7 @@ id: cf
 summary: cloudflare.config.ts currency, modes, bindings, generated types, Build Output, deploy flow
 families: [workers]
 packages: [cf, wrangler]
-paths: [apps/*/cloudflare.config.ts, apps/*/package.json, .github/workflows/cd.yml, .github/workflows/preview.yml, .github/actions/cd/**, .github/actions/previews/**, .claude/rules/backend/workers-config.md, .claude/rules/backend/service-bindings.md, .claude/rules/ops/previews.md, .agents/skills/cf/SKILL.md]
+paths: [apps/*/cloudflare.config.ts, apps/*/package.json, .github/workflows/cd.yml, .github/workflows/preview.yml, .github/actions/cd/**, .github/actions/previews/**, .codex/instructions/backend/workers-config.md, .codex/instructions/backend/service-bindings.md, .codex/instructions/ops/previews.md, .agents/skills/cf/SKILL.md]
 ---
 
 # Cloudflare CLI (cf)
@@ -36,7 +36,7 @@ Read both `cloudflare.config.ts` against the installed `cf/config` types; run `p
 - **Modes**: `development` / `staging` / `production` in one table, `test` for the Vitest pool, `ctx.isPreview` only under `--mode production`; an unknown mode throws; deployed Worker names unchanged per mode; one env shape and a single `return`, so the generated `Env` stays an interface.
 - **Bindings**: each declared binding used in code and vice versa; every secret a `bindings.secret()` outside `test` / Preview; service bindings by Worker-name string for Worker-to-Worker RPC; one DB owner, no duplicate DB bindings across apps.
 - **Observability**: logs/traces enabled with sensible per-mode sampling (the `worker-api` Preview persisted at sampling 1, the `front-app` Preview on production's); telemetry off (`DO_NOT_TRACK`, `CF_SEND_TELEMETRY`, and `WRANGLER_SEND_METRICS`, which cf also honors).
-- **Assets & SPA**: front-app assets-only with `notFoundHandling: "single-page-application"`; `workersDev` left at its default unless custom domains only; the gateway never co-located as the assets Worker.
+- **Assets**. Check 404-page handling, static assets and selective Worker routing for blog articles, contact and reports.
 - **Build Output & deploy flow**: every `--prebuilt` command passes the mode the Build Output records; `cf workers versions create` → `cf workers deployments create` aligned with current guidance; Wrangler-only commands (tail, one secret, Preview delete and secrets) still pinned and documented; CD guard state documented.
 - **Agent loop**: `pnpm types` deterministic; the discover → `cf schema` → `--help` → `--dry-run` loop and the no-deploy boundary documented in skill `cf`; a sandboxed `cf` skips a Worker `.env` it cannot read through `SKIP_ENV_FILES` (skill `cf`).
 
@@ -50,6 +50,6 @@ Assumptions broken by the compatibility date; invalid config keys; a secret as a
 
 ## Accepted
 
-- Config policy in [.claude/rules/backend/workers-config.md](../../../../.claude/rules/backend/workers-config.md); CD and Previews are paused behind `CD_ENABLED` / `PREVIEWS_ENABLED` on purpose.
+- Config policy in [.codex/instructions/backend/workers-config.md](../../../../.codex/instructions/backend/workers-config.md); CD and Previews are paused behind `CD_ENABLED` / `PREVIEWS_ENABLED` on purpose.
 - Exact pins for `cf` and `@cloudflare/vite-plugin`: validate both versions together against each app.
 - `wrangler` stays a root devDependency for tail and Preview delete / secrets, which cf lacks; `WRANGLER_OUTPUT_FILE_PATH` carries the version-upload record until cf prints JSON for `versions create`.

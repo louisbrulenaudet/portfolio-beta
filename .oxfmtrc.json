@@ -18,7 +18,7 @@
   },
   "sortTailwindcss": {
     "functions": ["cx"],
-    "stylesheet": "apps/front-app/src/index.css"
+    "stylesheet": "apps/front-app/src/styles/global.css"
   },
   "ignorePatterns": [
     "**/*.gen.ts",
@@ -26,12 +26,10 @@
     // deps:format`); its sort order differs from oxfmt's sortPackageJson.
     "**/package.json",
     "**/AGENTS.md",
-    "**/CLAUDE.md",
     "**/*.yaml",
     "**/*.yml",
-    ".claude/**",
+    ".codex/instructions/**",
     ".agents/**",
-    ".vscode/**",
-    ".cursor/**"
+    ".vscode/**"
   ]
 }

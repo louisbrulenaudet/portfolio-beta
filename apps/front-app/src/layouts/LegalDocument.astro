@@ -1,0 +1,100 @@
+---
+import type { CollectionEntry } from "astro:content";
+import BaseHead from "@/components/layout/BaseHead.astro";
+import Footer from "@/components/layout/Footer.astro";
+import Header from "@/components/layout/Header.astro";
+import SkipLink from "@/components/ui/SkipLink.astro";
+import { config } from "@/config";
+import { formatDate } from "@/utils/date";
+import { serializeJsonLd } from "@/utils/serialize-json-ld";
+import { buildBreadcrumbList } from "@/utils/structured-data";
+import { formatPageTitle } from "@/utils/title";
+import { getCanonicalUrl } from "@/utils/url";
+import "../styles/legal.css";
+
+type LegalDocumentData = CollectionEntry<"legal">["data"];
+
+interface Props extends LegalDocumentData {
+  id?: string;
+}
+
+const { lang, title, description, pubDate, updatedDate, id } = Astro.props;
+const documentUrl = id
+  ? new URL(`/legal/${id}`, config.siteUrl).toString()
+  : getCanonicalUrl(Astro.url.pathname, Astro.site).toString();
+---
+
+<!doctype html>
+<html lang={lang} dir="ltr" class="bg-background">
+  <head>
+    <BaseHead
+      title={formatPageTitle(title)}
+      description={description}
+      lang={lang}
+    />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={serializeJsonLd({
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": `${documentUrl}#webpage`,
+        url: documentUrl,
+        name: title,
+        description,
+        inLanguage: lang,
+        datePublished: pubDate.toISOString(),
+        dateModified: updatedDate?.toISOString(),
+        isPartOf: { "@id": `${config.siteUrl}/#website` },
+        breadcrumb: buildBreadcrumbList([
+          { name: lang === "en" ? "Home" : "Accueil", url: config.siteUrl },
+          { name: title, url: documentUrl },
+        ]),
+      })}
+    />
+    <slot name="head" />
+  </head>
+  <body class="bg-background">
+    <SkipLink href="#main" />
+    <Header />
+    <main id="main" class="relative bg-background pt-30">
+      <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-4">
+        <article class="mb-20 w-full text-center text-foreground">
+          <header class="mb-6 sm:mb-8">
+            <div class="flex items-center justify-center space-x-4 text-base">
+              <time class="font-semibold" datetime={pubDate.toISOString()}>
+                {formatDate(pubDate, lang)}
+              </time>
+              {updatedDate && updatedDate.getTime() !== pubDate.getTime() && (
+                <time
+                  class="font-semibold"
+                  datetime={updatedDate.toISOString()}
+                >
+                  {formatDate(updatedDate, lang)}
+                </time>
+              )}
+            </div>
+          </header>
+
+          <h1 class="mt-10 mb-10 text-3xl font-normal text-balance text-foreground sm:text-4xl lg:text-6xl">
+            {title}
+          </h1>
+          {description && (
+            <p class="mx-auto max-w-xl text-left text-foreground">
+              {description}
+            </p>
+          )}
+
+          <section class="legal-body mx-auto mt-4 max-w-xl text-left text-foreground sm:mt-6 lg:mt-8">
+            <slot />
+          </section>
+        </article>
+      </div>
+    </main>
+    <Footer />
+    <script>
+      import "../scripts/partials/navbar.component.ts";
+    </script>
+    <slot name="scripts" />
+  </body>
+</html>

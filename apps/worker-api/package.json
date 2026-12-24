@@ -6,7 +6,8 @@
     "@repo/dtos-common": "workspace:*",
     "@repo/enums-common": "workspace:*",
     "@repo/hono-middleware": "workspace:*",
-    "hono": "catalog:"
+    "hono": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "catalog:",
@@ -16,6 +17,7 @@
     "@repo/vitest-config": "workspace:*",
     "@types/node": "catalog:",
     "cf": "catalog:",
+    "fast-check": "catalog:",
     "sentry": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
@@ -54,6 +56,7 @@
     "sentry:deploy": "sentry release set-commits \"$npm_package_name@$npm_package_version\" --auto && sentry release finalize \"$npm_package_name@$npm_package_version\" && sentry release deploy \"$npm_package_name@$npm_package_version\" production",
     "sentry:sourcemaps": "sentry release create \"$npm_package_name@$npm_package_version\" --project \"$npm_package_name\" && sentry sourcemap upload \"$SENTRY_ORG/$npm_package_name\" --wait=60 --release=\"$npm_package_name@$npm_package_version\" .cloudflare/output/v1/workers/default/bundle --strip-prefix '.cloudflare/output/v1/workers/default/bundle/../../../../../..'",
     "test": "vitest run",
+    "test:sandbox": "vitest run --config vitest.config.sandbox.mts",
     "test:watch": "vitest",
     "types": "cf workers types --mode development",
     "upload": "cf workers versions create --prebuilt --mode production"

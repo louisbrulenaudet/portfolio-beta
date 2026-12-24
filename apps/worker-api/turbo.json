@@ -3,10 +3,20 @@
   "extends": ["//"],
   "tags": ["app"],
   "tasks": {
+    "test:sandbox": {
+      "dependsOn": ["transit"]
+    },
     "dev": {
       "description": "cf dev (Vite + Cloudflare plugin) on :8700.",
       "interruptible": true,
-      "passThroughEnv": ["$TURBO_EXTENDS$", "SENTRY_DSN"]
+      "passThroughEnv": [
+        "$TURBO_EXTENDS$",
+        "SENTRY_DSN",
+        "CLOUDFLARE_TURNSTILE_SECRET_KEY",
+        "CONTACT_EMAIL_FROM",
+        "CONTACT_EMAIL_RECIPIENT",
+        "RESEND_API_KEY"
+      ]
     }
   }
 }

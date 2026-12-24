@@ -26,10 +26,10 @@ while IFS=$'\t' read -r app _dir role health_path; do
   build_env=(CLOUDFLARE_PREVIEW_BUILD=true)
   if [ "$role" = "frontend" ]; then
     : "${gateway_url:?no http-gateway Preview exists yet - a frontend needs its URL as VITE_API_BASE_URL}"
-    build_env+=(VITE_API_BASE_URL="$gateway_url" VITE_APP_ENVIRONMENT=preview NODE_ENV=production)
+    build_env+=(PUBLIC_API_URL="$gateway_url" NODE_ENV=production)
   fi
   env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID -u CF_ACCESS_CLIENT_ID -u CF_ACCESS_CLIENT_SECRET \
-    "${build_env[@]}" pnpm --filter="$app" exec cf build --mode "$PREVIEW_MODE" < /dev/null
+    "${build_env[@]}" pnpm --filter="$app" run build --mode "$PREVIEW_MODE" < /dev/null
   url="$(cf_preview "$app")"
   echo "::endgroup::"
   [ "$role" = "http-gateway" ] && gateway_url="$url"

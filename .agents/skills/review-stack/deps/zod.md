@@ -3,12 +3,12 @@ id: zod
 summary: v4 schemas in dtos-common, inference, boundary coverage
 families: [workers]
 packages: [zod]
-paths: [packages/dtos-common/**, packages/enums-common/**, .claude/rules/contracts/**]
+paths: [packages/dtos-common/**, packages/enums-common/**, .codex/instructions/contracts/**]
 ---
 
 # Zod
 
-Zod v4 across contract boundaries (`@repo/dtos-common`, HTTP routes, SPA clients, queue/webhook payloads): schema organization, typing, and parse cost.
+Zod v4 across contract boundaries (`@repo/dtos-common`, HTTP routes, frontend clients, queue/webhook payloads): schema organization, typing, and parse cost.
 
 ## Ground truth
 
@@ -20,13 +20,13 @@ Zod v4 across contract boundaries (`@repo/dtos-common`, HTTP routes, SPA clients
 ## Scope
 
 - [packages/dtos-common/src/](../../../../packages/dtos-common/src/) - `api/`, `rpc/`, `queue/`, `webhook/`
-- Consumers: [apps/worker-api/src/routes/](../../../../apps/worker-api/src/routes/) (validation middleware), front-app services decoding responses
-- [.claude/rules/contracts/](../../../../.claude/rules/contracts/) ↔ `.cursor/rules/contracts/` ownership conventions
+- Consumers: [apps/worker-api/src/routes/](../../../../apps/worker-api/src/routes/) (validation middleware), contact scripts decoding responses
+- [.codex/instructions/contracts/](../../../../.codex/instructions/contracts/)
 - Schema contract tests in `packages/dtos-common` and app tests
 
 ## Probe
 
-Read the dtos-common structure and trace one schema end-to-end (worker validation → SPA consumption).
+Read the dtos-common structure and trace one schema end-to-end (worker validation → frontend consumption).
 
 ## Axes
 
@@ -36,7 +36,7 @@ Read the dtos-common structure and trace one schema end-to-end (worker validatio
 - **Schema quality**: discriminated unions over boolean flags; deliberate `.strict()`/`.loose()`; reusable primitives factored; no costly transforms on hot paths where a refine suffices.
 - **Errors**: consistent API error formatting without internals; custom messages coherent with v4 APIs.
 - **Version currency**: full v4 adoption (no compat shims); new capabilities worth adopting.
-- **Agent loop**: adding a contract is documented (schema folder → route → SPA service together); types flow through `turbo run check-types`.
+- **Agent loop**: adding a contract is documented (schema folder → route → frontend caller together); types flow through `turbo run check-types`.
 
 ## Critical when
 
@@ -48,4 +48,4 @@ Middleware placement of validators belongs to `hono`.
 
 ## Accepted
 
-- Ownership and inference rules in [.claude/rules/contracts/](../../../../.claude/rules/contracts/).
+- Ownership and inference rules in [.codex/instructions/contracts/](../../../../.codex/instructions/contracts/).

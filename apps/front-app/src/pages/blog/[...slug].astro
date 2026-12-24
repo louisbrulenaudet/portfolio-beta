@@ -1,0 +1,14 @@
+---
+import { type CollectionEntry, render } from "astro:content";
+import BlogPost from "@/layouts/BlogPost.astro";
+import { getBlogPaths } from "@/utils/blog";
+
+export const getStaticPaths = getBlogPaths;
+
+const post: CollectionEntry<"blog"> = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<BlogPost post={post} headings={headings}>
+  <Content />
+</BlogPost>

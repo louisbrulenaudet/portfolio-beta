@@ -23,17 +23,13 @@
   },
   "ignorePatterns": [
     "**/*.gen.ts",
-    ".claude/**",
+    ".codex/instructions/**",
     ".agents/**",
-    ".vscode/**",
-    ".cursor/**"
+    ".vscode/**"
   ],
   "settings": {
-    "react": {
-      "version": "19.3.1"
-    },
     "better-tailwindcss": {
-      "entryPoint": "apps/front-app/src/index.css"
+      "entryPoint": "apps/front-app/src/styles/global.css"
     }
   },
   "rules": {
@@ -111,18 +107,7 @@
     ],
     "typescript/await-thenable": "error",
     "typescript/require-await": "error",
-    "typescript/only-throw-error": [
-      "error",
-      {
-        "allow": [
-          {
-            "from": "package",
-            "package": "@tanstack/router-core",
-            "name": ["Redirect", "NotFoundError"]
-          }
-        ]
-      }
-    ],
+    "typescript/only-throw-error": "error",
     "typescript/prefer-promise-reject-errors": "error",
     "typescript/use-unknown-in-catch-callback-variable": "error",
     "typescript/no-unnecessary-type-assertion": "error",
@@ -248,7 +233,7 @@
       }
     },
     {
-      "files": ["apps/front-*/src/**/*.tsx"],
+      "files": ["apps/front-*/src/**/*.{tsx,astro}"],
       "rules": {
         "unicorn/filename-case": [
           "error",
@@ -258,6 +243,15 @@
               "pascalCase": true
             }
           }
+        ]
+      }
+    },
+    {
+      "files": ["apps/front-*/src/**/*.astro"],
+      "rules": {
+        "import/no-unassigned-import": [
+          "error",
+          { "allow": ["**/*.css", "**/scripts/**/*.ts"] }
         ]
       }
     },
@@ -272,44 +266,10 @@
         "promise",
         "node",
         "vitest",
-        "react",
         "jsx-a11y"
       ],
-      "jsPlugins": [
-        "eslint-plugin-better-tailwindcss",
-        "oxlint-plugin-react-doctor",
-        "@tanstack/eslint-plugin-query"
-      ],
+      "jsPlugins": ["eslint-plugin-better-tailwindcss"],
       "rules": {
-        "react/exhaustive-deps": "error",
-        "react/no-array-index-key": "error",
-        "react/rules-of-hooks": "error",
-        "react/error-boundaries": "error",
-        "react/globals": "error",
-        "react/immutability": "error",
-        "react/incompatible-library": "error",
-        "react/preserve-manual-memoization": "error",
-        "react/purity": "error",
-        "react/refs": "error",
-        "react/set-state-in-effect": "error",
-        "react/set-state-in-render": "error",
-        "react/static-components": "error",
-        "react/use-memo": "error",
-        "react/void-use-memo": "error",
-        "react/no-danger": "error",
-        "react/function-component-definition": [
-          "error",
-          {
-            "namedComponents": "function-declaration",
-            "unnamedComponents": "arrow-function"
-          }
-        ],
-        "react-doctor/no-fetch-in-effect": "error",
-        "react-doctor/no-derived-state": "error",
-        "@tanstack/query/exhaustive-deps": "error",
-        "@tanstack/query/no-rest-destructuring": "error",
-        "@tanstack/query/no-unstable-deps": "error",
-        "@tanstack/query/stable-query-client": "error",
         "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
         "better-tailwindcss/enforce-canonical-classes": "error",
         "better-tailwindcss/no-concatenated-classes": "error",
@@ -330,13 +290,8 @@
           {
             "patterns": [
               {
-                "group": [
-                  "#/**",
-                  "!#/utils/**",
-                  "!#/components/ui/**",
-                  "@tanstack/*"
-                ],
-                "message": "components/ui/ holds primitives that import only #/utils/* and other primitives; a component that reads a hook, service, or config lives in src/components/<feature>/."
+                "group": ["@/**", "!@/utils/**", "!@/components/ui/**"],
+                "message": "components/ui/ holds primitives that import only @/utils/* and other primitives; a component that reads a hook, service, or config lives in src/components/<feature>/."
               }
             ]
           }

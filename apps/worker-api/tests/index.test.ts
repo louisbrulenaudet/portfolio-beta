@@ -3,32 +3,21 @@ import { env, exports } from "cloudflare:workers";
 import { describe, expect, it, vi } from "vitest";
 import app from "../src/index";
 
-describe("worker-api root", () => {
-  it("GET / returns gateway metadata with version metadata id", async () => {
-    const response = await exports.default.fetch(
-      new Request("http://example.com/"),
-    );
-
-    expect(response.status).toBe(200);
-    const body: unknown = await response.json();
-    expect(body).toEqual({
-      message: "Worker API",
-      version: env.CF_VERSION_METADATA.id,
-    });
-  });
-
-  it("unknown path returns 404 with the requestId of its X-Request-Id header", async () => {
-    const response = await exports.default.fetch(
-      new Request("http://example.com/does-not-exist"),
-    );
-
-    expect(response.status).toBe(404);
-    const body: unknown = await response.json();
-    expect(body).toEqual({
-      error: "Not Found",
-      requestId: response.headers.get("X-Request-Id"),
-    });
-  });
+describe("worker-api", () => {
+  it.each(["/", "/api/v1/echo", "/does-not-exist"])(
+    "returns a correlated 404 for GET %s",
+    async (path) => {
+      const response = await exports.default.fetch(
+        new Request(new URL(path, "http://example.com")),
+      );
+      expect(response.status).toBe(404);
+      expect(response.headers.has("Allow")).toBe(false);
+      expect(await response.json()).toEqual({
+        error: "Not Found",
+        requestId: response.headers.get("X-Request-Id"),
+      });
+    },
+  );
 
   it("logs a thrown 5xx with the request id it returned", async () => {
     const consoleError = vi
@@ -41,12 +30,10 @@ describe("worker-api root", () => {
     );
 
     expect(response.status).toBe(503);
-    expect(consoleError).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        requestId: response.headers.get("X-Request-Id"),
-        status: 503,
-      }),
-    );
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith({
+      requestId: response.headers.get("X-Request-Id"),
+      status: 503,
+    });
   });
 
   it("renders a thrown 4xx without logging it", async () => {

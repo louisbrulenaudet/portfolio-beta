@@ -1,0 +1,186 @@
+---
+import { Picture } from "astro:assets";
+import type { AuthButton } from "@/constants/navigation";
+import portrait from "@/assets/Louis-brule-naudet.webp";
+import CandyButton from "@/components/ui/CandyButton.astro";
+import {
+  AUTH_BUTTONS,
+  NAV_ITEMS,
+  NAV_LINK_CLASSES,
+} from "@/constants/navigation";
+---
+
+<header
+  lang="fr"
+  role="banner"
+  id="main-header"
+  class="fixed top-0 right-0 left-0 z-50 border-b bg-background/60 underline-offset-4 backdrop-blur-sm transition-[background-color,backdrop-filter,border-color] duration-(--duration-header) ease-out"
+  style="
+    --border-opacity: 0;
+    --header-image-opacity: 1;
+    --header-title-progress: 0;
+  "
+>
+  <div class="w-full px-4 sm:px-6 lg:px-8 2xl:mx-auto 2xl:max-w-7xl">
+    <nav
+      role="navigation"
+      aria-label="Navigation principale"
+      class="flex w-full items-center justify-between py-3.5"
+    >
+      <a
+        href="/"
+        class="relative z-50 flex items-center gap-3 text-left focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-primary"
+        title="Accueil"
+      >
+        <span class="opacity-(--header-image-opacity,1) transition-opacity duration-(--duration-header) ease-out motion-reduce:transition-none">
+          <Picture
+            src={portrait}
+            alt=""
+            class="h-10 w-10 rounded-full object-cover"
+            width={40}
+            height={40}
+            densities={[1, 2, 3]}
+            draggable="false"
+            formats={["avif"]}
+            fallbackFormat="webp"
+            loading="eager"
+            decoding="async"
+          />
+        </span>
+        <span class="translate-x-[calc(var(--header-title-progress,0)*-3.25rem)] text-lg leading-4 font-bold text-foreground transition-transform duration-(--duration-header) ease-out motion-reduce:transition-none md:text-xl">
+          Louis Brulé
+          <br />
+          Naudet
+        </span>
+      </a>
+
+      <div class="flex items-center lg:hidden">
+        <button
+          type="button"
+          id="menu-toggle"
+          class="group relative z-80 block cursor-pointer focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-primary"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Ouvrir le menu"
+        >
+          <svg
+            class="menu-icon-open h-8 w-8 text-foreground group-aria-expanded:hidden"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+            />
+          </svg>
+          <svg
+            class="menu-icon-close hidden h-8 w-8 shrink-0 text-foreground group-aria-expanded:block"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+
+        <div
+          id="mobile-menu"
+          class="fixed top-16 right-0 z-40 hidden w-fit flex-col space-y-4 p-6 text-4xl"
+        >
+          <ul class="flex flex-col items-end space-y-4 text-right text-foreground">
+            {NAV_ITEMS.map((item) => {
+              const isExternal = item.target === "_blank";
+              const ariaLabel = isExternal
+                ? `${item.text} (Ouvre dans un nouvel onglet)`
+                : undefined;
+              return (
+                <li>
+                  <a
+                    class={NAV_LINK_CLASSES}
+                    href={item.href}
+                    aria-label={ariaLabel}
+                    data-astro-prefetch={item.target ? undefined : "hover"}
+                    target={item.target}
+                    rel={item.rel}
+                    title={item.title}
+                  >
+                    {item.text}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          <ul class="flex w-full flex-col items-end space-y-2 text-right">
+            {AUTH_BUTTONS.map((button: AuthButton) => (
+              <li>
+                {button.href === "/contact" ? (
+                  <CandyButton href={button.href} text={button.text} />
+                ) : (
+                  <a
+                    class={`${button.classes} focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-primary`}
+                    href={button.href}
+                  >
+                    {button.text}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="ml-auto hidden items-center space-x-6 lg:flex">
+        <ul class="flex items-center space-x-6 text-lg text-foreground">
+          {NAV_ITEMS.map((item) => {
+            const isExternal = item.target === "_blank";
+            const ariaLabel = isExternal
+              ? `${item.text} (Ouvre dans un nouvel onglet)`
+              : undefined;
+            return (
+              <li>
+                <a
+                  class={NAV_LINK_CLASSES}
+                  href={item.href}
+                  aria-label={ariaLabel}
+                  data-astro-prefetch={item.target ? undefined : "hover"}
+                  target={item.target}
+                  rel={item.rel}
+                  title={item.title}
+                >
+                  {item.text}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+        <ul class="flex items-center gap-2">
+          {AUTH_BUTTONS.map((button: AuthButton) => (
+            <li>
+              {button.href === "/contact" ? (
+                <CandyButton href={button.href} text={button.text} />
+              ) : (
+                <a class={button.classes} href={button.href}>
+                  {button.text}
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  import "../../scripts/partials/header-border.ts";
+</script>

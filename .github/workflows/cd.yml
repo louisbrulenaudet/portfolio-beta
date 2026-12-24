@@ -55,8 +55,9 @@ jobs:
     # and smoke never see them.
     env:
       VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
-      VITE_APP_ENVIRONMENT: production
-      VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
+      FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+      PUBLIC_API_URL: ${{ vars.VITE_API_BASE_URL }}
+      PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
       NODE_ENV: production
       TAG: ${{ inputs.tag }}
 
@@ -83,6 +84,12 @@ jobs:
           : "${CLOUDFLARE_API_TOKEN:?required for CD - a production GitHub Environment secret}"
           : "${CLOUDFLARE_ACCOUNT_ID:?required for CD - a production GitHub Environment secret}"
           : "${VITE_API_BASE_URL:?repository variable required - the production origin used as the environment url and smoke target}"
+          : "${FRONTEND_URL:?set the public portfolio origin for the production smoke}"
+          : "${PUBLIC_TURNSTILE_SITE_KEY:?configure the public Turnstile site key before building the portfolio}"
+          if [[ "$PUBLIC_TURNSTILE_SITE_KEY" =~ ^[123]x0{20}[ABF]{2}$ ]]; then
+            echo "::error::Use a production Turnstile site key for CD."
+            exit 1
+          fi
 
       - name: Setup pnpm and Node.js
         uses: pnpm/setup@a0881977cd8ea73b1ed212236c99ca10dcc80cf4 # v3.1.1
@@ -134,7 +141,7 @@ jobs:
         run: bash .github/actions/cd/promote-versions.sh
 
       - name: Smoke production health
-        run: node .github/actions/lib/smoke.mjs --url "http-gateway=$VITE_API_BASE_URL" --expect-version "$VERSION"
+        run: node .github/actions/lib/smoke.mjs --url "http-gateway=$VITE_API_BASE_URL" --url "frontend=$FRONTEND_URL" --expect-version "$VERSION"
 
       # After smoke, not with the source maps: Sentry resolves a `Fixes <SHORT-ID>` issue
       # when set-commits links its commit to a release, so this must wait until the fix is live.

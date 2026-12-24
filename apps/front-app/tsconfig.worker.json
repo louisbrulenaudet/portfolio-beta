@@ -1,0 +1,10 @@
+{
+  "extends": "@repo/typescript-config/workers.json",
+  "include": [
+    "src/worker/**/*.ts",
+    "src/env.d.ts",
+    "tests/**/*.ts",
+    ".cloudflare/types",
+    "cloudflare.config.ts"
+  ]
+}

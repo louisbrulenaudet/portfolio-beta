@@ -3,7 +3,7 @@ id: skills
 summary: vendored agent skills, lockfile and update scripts
 families: [toolchain]
 packages: [skills]
-paths: [skills-lock.json, .agents/skills/skills-update/**, .agents/skills/monorepo-agent-setup/**, .claude/skills/**]
+paths: [skills-lock.json, .agents/skills/skills-update/**, .agents/skills/monorepo-agent-setup/**, .agents/skills/**]
 ---
 
 # Skills CLI

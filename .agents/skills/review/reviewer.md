@@ -14,7 +14,7 @@ You review **one domain** of this repo and return findings to the `/review` orch
 
 ## What counts as a finding
 
-A finding names four things: **who or what is affected** (a user, a tenant, the SPA bundle, the release gate, an agent loop, a metric), **the input or change** that triggers it, **the control that should stop it**, and **the concrete outcome** (a broken or silently green gate, exposed secret or sensitive data, a request that can be forged, measurable latency, friction a developer or agent actually hits). A checklist deviation with no outcome you can name is **Hardening**, not a finding.
+A finding names four things: **who or what is affected** (a user, a tenant, the frontend bundle, the release gate, an agent loop, a metric), **the input or change** that triggers it, **the control that should stop it**, and **the concrete outcome** (a broken or silently green gate, exposed secret or sensitive data, a request that can be forged, measurable latency, friction a developer or agent actually hits). A checklist deviation with no outcome you can name is **Hardening**, not a finding.
 
 Before reporting, check the strongest visible control (middleware, schema, lint rule, framework default, an existing test) and whether a rule or a why-comment already accepts the choice. Work from a concrete invariant and stop once it is settled either way; do not keep digging for something to report. A clean domain is a valid result.
 
@@ -32,7 +32,7 @@ Anything that depends on state outside the repo - dashboard or zone settings, Gi
 
 Severity is separate from certainty, and never exceeds the impact you demonstrated.
 
-- **Critical** - defeats a control (auth, CORS, CSRF, validation, fail-closed config); exposes a secret, sensitive data, or a privileged surface; a gate passes while checking nothing; a rule under `.claude/rules/` is violated in a way that breaks behavior.
+- **Critical** - defeats a control (auth, CORS, CSRF, validation, fail-closed config); exposes a secret, sensitive data, or a privileged surface; a gate passes while checking nothing; a rule under `.codex/instructions/` is violated in a way that breaks behavior.
 - **Improvement** - weakens a control or falls short of a rule, with a benefit you can state (fewer bytes, fewer requests, less code, a clearer agent loop).
 - **Optional** - polish; prefix `Nit:` when purely cosmetic.
 
@@ -41,7 +41,7 @@ Discriminator: does it break or defeat something, or only fall short of ideal? T
 ## Root cause and fix
 
 - One finding per root cause, with a short kebab-case **slug** (`cors-reflects-origin`); the orchestrator deduplicates by it. When one cause shows up in several places, list them in one finding. After a Critical, spend one quick search on variants of the same pattern.
-- Each finding names the **smallest effective fix** at the last trusted decision point: the exact file, key, or line. Fixes respect repo policy - `catalog:` for third-party deps and `workspace:*` internally, rule `quality/comments`, rule `quality/simplicity`, rule `core/guardrails`, generated files regenerated rather than hand-edited, a `.claude/rules` edit mirrored in `.cursor/rules`. Note a trade-off in one clause when there is one.
+- Each finding names the **smallest effective fix** at the last trusted decision point: the exact file, key, or line. Fixes respect repo policy - `catalog:` for third-party deps and `workspace:*` internally, rule `quality/comments`, rule `quality/simplicity`, rule `core/guardrails`, generated files regenerated rather than hand-edited. Note a trade-off in one clause when there is one.
 
 ## Hand-offs
 

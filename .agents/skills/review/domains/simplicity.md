@@ -1,7 +1,6 @@
 ---
 id: simplicity
 summary: "what to delete - speculative abstractions, single-caller layers, reinvented helpers or platform APIs, needless dependencies, defensive code the types rule out, dead code, plus the ceiling: ledger"
-model: sonnet
 ---
 
 # Simplicity
@@ -10,8 +9,8 @@ Find what the code does not need. The best outcome is a shorter diff with identi
 
 ## Ground truth
 
-- Rule [quality/simplicity](../../../../.claude/rules/quality/simplicity.md), read in full before judging anything: its ladder, **Do not generate** list, and **Never simplify away** list are the bar; this file adds only the review procedure and never restates them.
-- Rules [quality/comments](../../../../.claude/rules/quality/comments.md) and [quality/knip](../../../../.claude/rules/quality/knip.md).
+- Rule [quality/simplicity](../../../../.codex/instructions/quality/simplicity.md), read in full before judging anything: its ladder, **Do not generate** list, and **Never simplify away** list are the bar; this file adds only the review procedure and never restates them.
+- Rules [quality/comments](../../../../.codex/instructions/quality/comments.md) and [quality/knip](../../../../.codex/instructions/quality/knip.md).
 
 ## Scope
 
@@ -27,7 +26,7 @@ Find what the code does not need. The best outcome is a shorter diff with identi
 
 - **Existence**: speculative features, options nobody sets, extension points, stubs, and TODO scaffolding (`delete:`).
 - **Reuse**: re-implementations of a `@repo/*` helper, schema, or pattern already in the repo (`reuse:`) - name the existing one and its path.
-- **Platform and installed deps**: code or a dependency doing what the Workers runtime, the browser, Hono, Zod, or TanStack already do (`native:`) - confirm the replacement exists in the runtime or target browsers, or in the installed version under `node_modules`, before tagging.
+- **Platform and installed deps**: code or a dependency doing what the Workers runtime, the browser, Hono, Zod, or Astro already do (`native:`) - confirm the replacement exists in the runtime or target browsers, or in the installed version under `node_modules`, before tagging.
 - **Abstraction**: an interface, factory, generic, or wrapper with one implementation or one caller; config that never changes (`yagni:`).
 - **Defensive code**: null checks on non-nullable values, re-parsing data a schema already parsed, `try`/`catch` that only rethrows or logs and swallows (`delete:`).
 - **Dead code and duplication**: knip-reported files, exports, and deps; copy-pasted blocks that one existing helper covers; commented-out code (`delete:` / `reuse:`).
@@ -36,7 +35,7 @@ Find what the code does not need. The best outcome is a shorter diff with identi
 Evidence bar, on top of the reviewer contract:
 
 - A "one implementation", "one caller", or "nobody sets it" claim needs a grep of every caller across `apps/`, `packages/`, and `tests/`. Record the count.
-- Never flag Zod validation at a trust boundary, the owning test of a contract, sensitive-data handling, fail-closed branches, or anything a rule under `.claude/rules/` requires.
+- Never flag Zod validation at a trust boundary, the owning test of a contract, sensitive-data handling, fail-closed branches, or anything a rule under `.codex/instructions/` requires.
 - A finding changes how the code does something, never what it does. If behavior would change, hand it off to `code-quality` or `security`, or leave it for `/code-review`.
 
 ## Critical when
@@ -49,8 +48,8 @@ This domain owns dead code, duplication, and reinvented helpers for the whole re
 
 ## Accepted
 
-- Deliberate shortcuts carrying a `ceiling:` marker with a revisit trigger: rule [quality/simplicity](../../../../.claude/rules/quality/simplicity.md).
-- Knip overrides and their rationale: rule [quality/knip](../../../../.claude/rules/quality/knip.md).
+- Deliberate shortcuts carrying a `ceiling:` marker with a revisit trigger: rule [quality/simplicity](../../../../.codex/instructions/quality/simplicity.md).
+- Knip overrides and their rationale: rule [quality/knip](../../../../.codex/instructions/quality/knip.md).
 
 ## Extra output
 

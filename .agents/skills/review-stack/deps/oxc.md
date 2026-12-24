@@ -2,8 +2,8 @@
 id: oxc
 summary: oxlint rules and ignores, oxfmt, tsgolint, `--format=agent`
 families: [toolchain]
-packages: [oxlint, oxfmt, oxlint-tsgolint, oxc-transform-react, oxlint-plugin-react-doctor]
-paths: [.oxlintrc.json, .oxfmtrc.json, .claude/rules/quality/code-style.md, .claude/rules/quality/lint-config.md, hooks/**]
+packages: [oxlint, oxfmt, oxlint-tsgolint]
+paths: [.oxlintrc.json, .oxfmtrc.json, .codex/instructions/quality/code-style.md, .codex/instructions/quality/lint-config.md, hooks/**]
 ---
 
 # OXC
@@ -15,14 +15,14 @@ The OXC toolchain (oxlint + oxfmt + oxlint-tsgolint): lint and format quality, s
 - **Stale-knowledge risk**: fast-moving project.
 - **Collector**: "OXC" (and "oxfmt" separately if covered) - linter config schema, categories/plugins, nested config, formatter options, output formats.
 - **Web fallback**: `oxc.rs` - linter config reference, output formats (notably the `--format=agent` contract), formatter docs, changelog for breaking changes.
-- **Version currency**: catalog `oxlint`, `oxfmt`, `oxlint-tsgolint`, `oxc-transform-react` in [pnpm-workspace.yaml](../../../../pnpm-workspace.yaml) and installed versions; flag deprecated rules/config keys still present.
+- **Version currency**: catalog `oxlint`, `oxfmt`, `oxlint-tsgolint` in [pnpm-workspace.yaml](../../../../pnpm-workspace.yaml) and installed versions; flag deprecated rules/config keys still present.
 
 ## Scope
 
 - [.oxlintrc.json](../../../../.oxlintrc.json), [.oxfmtrc.json](../../../../.oxfmtrc.json)
 - Root scripts in [package.json](../../../../package.json): `lint:check`, `lint:fix`, `lint:agent`, `lint:ci`, `format:*`
-- [.claude/rules/quality/code-style.md](../../../../.claude/rules/quality/code-style.md) and [lint-config.md](../../../../.claude/rules/quality/lint-config.md) ↔ their `.cursor/rules/quality/*.mdc` twins
-- Hook wiring calling format/lint after edits (`.claude/settings.json`, `.cursor/hooks.json`)
+- [.codex/instructions/quality/code-style.md](../../../../.codex/instructions/quality/code-style.md) and [lint-config.md](../../../../.codex/instructions/quality/lint-config.md)
+- Check the Codex stop gate in `hooks/quality/stop-gate.sh` and `.codex/hooks.json`.
 - Ignore coverage: which paths oxlint/oxfmt skip vs repo-generated dirs (`.cloudflare/`, `dist/`)
 
 ## Probe
@@ -49,4 +49,4 @@ Owns the better-tailwindcss lint rules and their context resolution (`tailwind` 
 
 ## Accepted
 
-- Style and suppression policy in [.claude/rules/quality/code-style.md](../../../../.claude/rules/quality/code-style.md), config rationale in [lint-config.md](../../../../.claude/rules/quality/lint-config.md); `**/*.md` and `**/package.json` are excluded from oxfmt on purpose (reasons inline in `.oxfmtrc.json`).
+- Style and suppression policy in [.codex/instructions/quality/code-style.md](../../../../.codex/instructions/quality/code-style.md), config rationale in [lint-config.md](../../../../.codex/instructions/quality/lint-config.md); `**/*.md` and `**/package.json` are excluded from oxfmt on purpose (reasons inline in `.oxfmtrc.json`).

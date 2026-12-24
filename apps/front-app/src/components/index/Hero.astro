@@ -1,0 +1,25 @@
+---
+import { config } from "@/config";
+---
+
+<div class="ml-6 flex min-h-screen flex-col justify-center text-left md:ml-30">
+  <section>
+    <h1 class="mb-5 text-4xl leading-[1.1] font-medium text-foreground md:text-7xl dark:text-foreground">
+      {config.authorName}
+    </h1>
+    <h2 class="pt-4 text-xl font-light text-foreground md:text-2xl dark:text-foreground">
+      Ingénieur produit juridique et IA, diplômé du Master 221
+      <br />
+      Fiscalité de l'entreprise de l'Université Dauphine-PSL.
+    </h2>
+    <a
+      href="/pdfs/curriculum-vitae.pdf"
+      rel="noopener"
+      download={`${config.authorName} - Curriculum vitæ`}
+      aria-label="Télécharger le curriculum vitae (PDF)"
+      class="hover-underline-animated mt-6 inline-block text-lg font-light text-primary"
+    >
+      Curriculum vitae
+    </a>
+  </section>
+</div>

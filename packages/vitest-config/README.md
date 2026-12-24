@@ -4,7 +4,7 @@ Shared Vitest configuration factories, so every app gets the same mock hygiene (
 
 ## Usage
 
-A `front-*` SPA:
+An Astro frontend:
 
 ```ts
 // vitest.config.ts

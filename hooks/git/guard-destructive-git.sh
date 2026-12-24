@@ -95,7 +95,7 @@ classify_segment() {
   esac
 
   if [ -n "$cs_why" ]; then
-    printf 'Blocked: %s. Per .cursor/rules/core/guardrails.mdc and .claude/rules/core/guardrails.md, destructive/irreversible git operations must not run autonomously. Ask the user to confirm this exact command, and let them run it themselves if they approve.' "$cs_why"
+    printf 'Blocked: %s. Per .codex/instructions/core/guardrails.md, destructive/irreversible git operations must not run autonomously. Ask the user to confirm this exact command, and let them run it themselves if they approve.' "$cs_why"
   fi
   return 0
 }

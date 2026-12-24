@@ -1,50 +1,71 @@
-prefix_rule(
-    pattern = ["git", ["commit", "push", "reset", "clean", "rebase"]],
-    decision = "prompt",
-    justification = "Require an explicit user request for commits, pushes and destructive Git operations.",
-    match = ["git push origin HEAD", "git commit -m example"],
-    not_match = ["git status", "git diff"],
-)
+apps = ["front-app", "worker-api"]
+packages = ["dtos-common", "enums-common", "hono-middleware", "typescript-config", "vitest-config"]
+git_changes = ["commit", "push", "reset", "clean", "rebase"]
+publication = ["preview:deploy", "preview:delete", "deploy", "upload", "publish", "login:cloudflare"]
 
-prefix_rule(
-    pattern = ["pnpm", ["preview:deploy", "preview:delete", "deploy", "upload", "publish"]],
-    decision = "forbidden",
-    justification = "The release pipeline owns publication.",
-)
+workspaces = ["."] + ["apps/" + app for app in apps] + ["packages/" + pkg for pkg in packages]
+for prefix in [["git"]] + [["git", "-C", path] for path in workspaces]:
+    prefix_rule(
+        pattern = prefix + [git_changes],
+        decision = "prompt",
+        justification = "Require an explicit user request for commits, pushes and destructive Git operations.",
+        match = [" ".join(prefix + ["push", "origin", "HEAD"])],
+        not_match = [" ".join(prefix + ["status"])],
+    )
 
-prefix_rule(
-    pattern = ["pnpm", "run", ["preview:deploy", "preview:delete", "deploy", "upload", "publish"]],
-    decision = "forbidden",
-    justification = "The release pipeline owns publication.",
-    not_match = ["pnpm run ci:agent", "pnpm run deploy:check"],
-)
+pnpm_commands = [["pnpm"], ["pnpm", "-w"], ["pnpm", "-r"], ["pnpm", "--recursive"]]
+for selector in apps + ["./apps/*"]:
+    for flag in ["--filter", "--filter-prod"]:
+        pnpm_commands += [["pnpm", flag + "=" + selector], ["pnpm", flag, selector]]
+for app in apps:
+    pnpm_commands += [
+        ["pnpm", "-C", "apps/" + app],
+        ["pnpm", "--dir", "apps/" + app],
+    ]
 
-prefix_rule(
-    pattern = ["cf", ["deploy", "previews", "auth"]],
-    decision = "forbidden",
-    justification = "Keep Cloudflare account changes outside local agent sessions.",
-)
+for command in pnpm_commands:
+    for prefix in [command, command + ["run"]]:
+        prefix_rule(
+            pattern = prefix + [publication],
+            decision = "forbidden",
+            justification = "The release pipeline owns publication. Only an operator may authenticate.",
+            match = [" ".join(prefix + [action]) for action in publication],
+            not_match = [" ".join(prefix + ["deploy:check"]), " ".join(prefix + ["ci:agent"])],
+        )
 
-prefix_rule(
-    pattern = ["cf", "workers", "secrets"],
-    decision = "forbidden",
-    justification = "Only an operator may manage deployed secrets.",
-)
+for prefix in [["turbo"], ["pnpm", "turbo"], ["pnpm", "exec", "turbo"]]:
+    for task in [prefix, prefix + ["run"]]:
+        prefix_rule(
+            pattern = task + [["deploy", "upload"]],
+            decision = "forbidden",
+            justification = "The release pipeline owns publication.",
+            match = [" ".join(task + ["deploy"])],
+            not_match = [" ".join(task + ["deploy:check"])],
+        )
 
-prefix_rule(
-    pattern = ["pnpm", "exec", "cf", "workers", "secrets"],
-    decision = "forbidden",
-    justification = "Only an operator may manage deployed secrets.",
-)
+for prefix in [["wrangler"]] + [command + ["exec", "wrangler"] for command in pnpm_commands]:
+    prefix_rule(
+        pattern = prefix + ["preview", "secret"],
+        decision = "forbidden",
+        justification = "Only an operator may manage preview secrets.",
+        match = [" ".join(prefix + ["preview", "secret", "put"])],
+        not_match = [" ".join(prefix + ["tail"])],
+    )
 
-prefix_rule(
-    pattern = ["pnpm", "turbo", "run", ["deploy", "upload"]],
-    decision = "forbidden",
-    justification = "The release pipeline owns publication.",
-)
-
-prefix_rule(
-    pattern = ["git", "-C", ".", ["commit", "push"]],
-    decision = "prompt",
-    justification = "Require an explicit user request.",
-)
+for prefix in [["cf"]] + [command + ["exec", "cf"] for command in pnpm_commands]:
+    for action in [
+        ["deploy"],
+        ["previews"],
+        ["auth"],
+        ["workers", "secrets"],
+        ["workers", "versions", "create"],
+        ["workers", "deployments", "create"],
+        ["workers", "triggers", "deploy"],
+    ]:
+        prefix_rule(
+            pattern = prefix + action,
+            decision = "forbidden",
+            justification = "Keep Cloudflare publication, secrets and authentication with the operator.",
+            match = [" ".join(prefix + action)],
+            not_match = [" ".join(prefix + ["build"])],
+        )

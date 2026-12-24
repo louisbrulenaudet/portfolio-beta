@@ -1,0 +1,73 @@
+---
+import ContactForm from "@/components/contact/ContactForm.astro";
+import BaseHead from "@/components/layout/BaseHead.astro";
+import Footer from "@/components/layout/Footer.astro";
+import Header from "@/components/layout/Header.astro";
+import SkipLink from "@/components/ui/SkipLink.astro";
+import { config } from "@/config";
+import { serializeJsonLd } from "@/utils/serialize-json-ld";
+import { buildBreadcrumbList } from "@/utils/structured-data";
+import { formatPageTitle } from "@/utils/title";
+import { getCanonicalUrl } from "@/utils/url";
+
+const pageTitle = "Formulaire de contact";
+const description =
+  "Formulaire destiné aux demandes relatives aux articles, aux projets de développement ou de recherche ainsi qu'aux collaborations ; une réponse vous sera adressée dans les meilleurs délais.";
+const title = "Une demande ou un besoin d'assistance ?";
+const contactUrl = getCanonicalUrl("/contact", config.siteUrl).toString();
+---
+
+<!doctype html>
+<html lang="fr" dir="ltr" class="bg-background">
+  <head>
+    <BaseHead title={formatPageTitle(pageTitle)} description={description} />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={serializeJsonLd({
+        "@context": "https://schema.org",
+        "@type": "ContactPage",
+        "@id": `${config.siteUrl}/contact#contactpage`,
+        name: pageTitle,
+        description: description,
+        url: contactUrl,
+        inLanguage: "fr",
+        about: {
+          "@type": "Person",
+          "@id": `${config.siteUrl}/#person`,
+          name: config.authorName,
+          url: config.siteUrl,
+        },
+        isPartOf: { "@id": `${config.siteUrl}/#website` },
+        breadcrumb: buildBreadcrumbList([
+          { name: "Accueil", url: config.siteUrl },
+          { name: "Contact", url: contactUrl },
+        ]),
+      })}
+    />
+    <slot name="head" />
+  </head>
+  <body class="bg-background">
+    <SkipLink href="#main" />
+    <Header />
+    <main
+      id="main"
+      class="mx-auto mt-10 mb-20 min-h-screen max-w-7xl bg-background px-4 pt-20 sm:px-6 md:pt-20 lg:px-8"
+    >
+      <div class="mx-auto w-full max-w-[600px]">
+        <h1 class="mt-10 mb-10 text-left text-3xl font-normal text-balance text-foreground sm:text-4xl lg:text-6xl">
+          {title}
+        </h1>
+        <ContactForm />
+      </div>
+    </main>
+    <Footer />
+    <script>
+      import "../scripts/contact/index.ts";
+    </script>
+    <script>
+      import "../scripts/partials/navbar.component.ts";
+    </script>
+    <slot name="scripts" />
+  </body>
+</html>

@@ -1,0 +1,5 @@
+version = 1
+name = "portfolio-beta"
+
+[setup]
+script = "pnpm install --frozen-lockfile --prefer-offline"

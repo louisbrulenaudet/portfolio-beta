@@ -1,0 +1,105 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getTagUrl } from "@/utils/blog";
+import BlogPostCard from "./BlogPostCard.astro";
+
+interface Props {
+  posts: CollectionEntry<"blog">[];
+  pageTitle?: string;
+  titleLang?: "fr" | "en";
+  description?: string;
+  activeTag?: string | null;
+  emptyMessage?: string;
+  belowFold?: boolean;
+  allTags: string[];
+  headingLevel?: 1 | 2;
+}
+
+const {
+  posts,
+  description,
+  pageTitle = "Articles",
+  titleLang = "fr",
+  activeTag = null,
+  emptyMessage = "Aucun article trouvé.",
+  belowFold = false,
+  allTags,
+  headingLevel = 2,
+} = Astro.props;
+
+const baseTagLinkClass =
+  "text-lg md:text-xl font-extralight whitespace-nowrap rounded-sm transition-colors duration-200 focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-primary";
+const activeTagLinkClass = `${baseTagLinkClass} text-foreground font-normal`;
+const inactiveTagLinkClass = `${baseTagLinkClass} text-foreground-secondary hover:text-foreground`;
+---
+
+<section lang="fr" class="mx-auto max-w-7xl">
+  <div lang={titleLang} class="mb-4">
+    {headingLevel === 1 ? (
+      <h1 class="text-3xl font-normal text-foreground md:text-4xl">
+        {pageTitle}
+      </h1>
+    ) : (
+      <h2 class="text-3xl font-normal text-foreground md:text-4xl">
+        {pageTitle}
+      </h2>
+    )}
+  </div>
+  {description && (
+    <p class="mb-6 max-w-3xl text-foreground-secondary">{description}</p>
+  )}
+  <nav class="scrollable mb-10 overflow-x-auto">
+    <div class="relative min-w-fit">
+      <ul class="flex items-center gap-4 py-2 md:gap-6">
+        <li>
+          <a
+            href="/blog"
+            class={
+              activeTag === null ? activeTagLinkClass : inactiveTagLinkClass
+            }
+            aria-label="Filtrer les articles - Afficher tous les articles"
+            aria-current={activeTag === null ? "page" : undefined}
+          >
+            Tous
+          </a>
+        </li>
+        {allTags.map((tag: string) => (
+          <li>
+            <a
+              href={getTagUrl(tag)}
+              class={
+                activeTag === tag ? activeTagLinkClass : inactiveTagLinkClass
+              }
+              aria-label={`Filtrer les articles par tag: ${tag}`}
+              aria-current={activeTag === tag ? "page" : undefined}
+            >
+              {tag}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+
+  <ol
+    class="grid grid-cols-2 gap-6 gap-y-8 md:grid-cols-3"
+    style="contain: layout style; list-style: none"
+  >
+    {posts.length > 0 ? (
+      posts.map((post, index) => {
+        const isEagerLoading = !belowFold && index < 3;
+        return (
+          <li>
+            <BlogPostCard post={post} eager={isEagerLoading} />
+          </li>
+        );
+      })
+    ) : (
+      <li class="col-span-full">
+        <p class="py-12 text-center text-foreground-secondary">
+          {emptyMessage}
+        </p>
+      </li>
+    )}
+  </ol>
+</section>

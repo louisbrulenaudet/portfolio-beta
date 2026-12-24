@@ -1,7 +1,6 @@
 ---
 id: tests
 summary: whether tests earn their cost - tests that re-assert source, duplicate stronger proof, couple to implementation, or keep test-only seams alive - and whether security-relevant contracts have a guard
-model: opus
 ---
 
 # Tests
@@ -10,9 +9,9 @@ Audit whether the repo's tests earn their maintenance cost, and whether the cont
 
 ## Ground truth
 
-- Rule [quality/testing](../../../../.claude/rules/quality/testing.md), read in full before judging anything: its **authoring gate** and **junk patterns** are the value bar; this file adds only the audit procedure and never restates them.
-- Rules [tests/hono-workers](../../../../.claude/rules/tests/hono-workers.md), [tests/front-react](../../../../.claude/rules/tests/front-react.md), [quality/knip](../../../../.claude/rules/quality/knip.md) (`@internal` seams); [packages/vitest-config/AGENTS.md](../../../../packages/vitest-config/AGENTS.md); skill `front-vitest` for DOM / RTL / Router harness depth.
-- When a test appears to exercise library behavior (Hono, Zod, TanStack, workerd, React), check the installed types or source under `node_modules`, or the documentation MCP, before calling it a library test.
+- Rule [quality/testing](../../../../.codex/instructions/quality/testing.md), read in full before judging anything: its **authoring gate** and **junk patterns** are the value bar; this file adds only the audit procedure and never restates them.
+- Rules [tests/hono-workers](../../../../.codex/instructions/tests/hono-workers.md), [tests/front-astro](../../../../.codex/instructions/tests/front-astro.md), [quality/knip](../../../../.codex/instructions/quality/knip.md) (`@internal` seams); [packages/vitest-config/AGENTS.md](../../../../packages/vitest-config/AGENTS.md); skill `front-vitest` for Astro and Worker tests.
+- When a test appears to exercise library behavior (Hono, Zod, Astro, workerd), check the installed types or source under `node_modules`, or the documentation MCP, before calling it a library test.
 
 ## Scope
 
@@ -46,7 +45,7 @@ This domain owns testability for the whole review. Vitest configuration and pool
 
 ## Accepted
 
-- The authoring gate and junk-pattern list: rule [quality/testing](../../../../.claude/rules/quality/testing.md).
+- The authoring gate and junk-pattern list: rule [quality/testing](../../../../.codex/instructions/quality/testing.md).
 
 ## Extra output
 

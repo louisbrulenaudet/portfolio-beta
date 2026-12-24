@@ -3,7 +3,7 @@ id: typescript
 summary: shared presets, strictness, resolution, TS 7 readiness
 families: [toolchain]
 packages: [typescript, typescript7, @typescript/typescript6, @types/node]
-paths: [packages/typescript-config/**, **/tsconfig*.json, .claude/rules/quality/typescript-config.md]
+paths: [packages/typescript-config/**, **/tsconfig*.json, .codex/instructions/quality/typescript-config.md]
 ---
 
 # TypeScript
@@ -19,9 +19,9 @@ TypeScript configuration: strictness, module resolution, and preset layout for a
 
 ## Scope
 
-- [packages/typescript-config/](../../../../packages/typescript-config/) - `library.json`, `strict.json`, `vite-node.json`, `vite-react.json`, `workers.json`
+- [packages/typescript-config/](../../../../packages/typescript-config/) - `library.json`, `strict.json`, `vite-node.json`, `workers.json`
 - Per-app configs: [apps/front-app/tsconfig.json](../../../../apps/front-app/tsconfig.json) (+ `tsconfig.app.json`, `tsconfig.node.json`), [apps/worker-api/tsconfig.json](../../../../apps/worker-api/tsconfig.json), packages' tsconfigs
-- [.claude/rules/quality/typescript-config.md](../../../../.claude/rules/quality/typescript-config.md) ↔ `.cursor` twin
+- [.codex/instructions/quality/typescript-config.md](../../../../.codex/instructions/quality/typescript-config.md)
 - `check-types` task wiring (`dependsOn: ["transit", "types"]`); generated `.cloudflare/types/index.d.ts` handling (gitignored, reached through `include`)
 
 ## Probe
@@ -48,4 +48,4 @@ Type-aware lint rules (tsgolint) belong to `oxc`; generating `.cloudflare/types`
 
 ## Accepted
 
-- Preset choices in [.claude/rules/quality/typescript-config.md](../../../../.claude/rules/quality/typescript-config.md).
+- Preset choices in [.codex/instructions/quality/typescript-config.md](../../../../.codex/instructions/quality/typescript-config.md).

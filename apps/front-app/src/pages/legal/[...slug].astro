@@ -1,0 +1,21 @@
+---
+import { type CollectionEntry, getCollection, render } from "astro:content";
+import LegalDocument from "@/layouts/LegalDocument.astro";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("legal");
+  return posts.map((post: CollectionEntry<"legal">) => ({
+    params: { slug: post.id },
+    props: post,
+  }));
+}
+
+interface Props extends CollectionEntry<"legal"> {}
+
+const post = Astro.props;
+const { Content } = await render(post);
+---
+
+<LegalDocument {...post["data"]} id={post["id"]}>
+  <Content />
+</LegalDocument>

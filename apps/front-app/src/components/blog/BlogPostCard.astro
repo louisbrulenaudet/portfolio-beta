@@ -1,0 +1,68 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { Picture } from "astro:assets";
+import { getBlogPostUrl } from "@/utils/blog";
+import { formatDate } from "@/utils/date";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  eager?: boolean;
+}
+
+const { post, eager = false } = Astro.props;
+
+const { pubDate, bannerImage } = post.data;
+
+const category = post.data.tags?.[0] ?? "Article";
+---
+
+<article class="group relative">
+  <a
+    href={getBlogPostUrl(post.id)}
+    hreflang={post.data.lang}
+    class="block w-full cursor-pointer text-foreground no-underline"
+  >
+    {bannerImage && (
+      <div
+        class="bg-background-secondary relative mb-3 w-full rounded-md"
+        style="aspect-ratio: 1 / 1"
+        data-nosnippet="true"
+      >
+        <div class="relative h-full w-full overflow-hidden rounded-md transition-opacity">
+          <Picture
+            src={bannerImage}
+            alt=""
+            class="h-full w-full scale-100 object-cover object-center motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-[1.025] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            draggable="false"
+            fit="cover"
+            width={800}
+            height={800}
+            widths={[400, 800, 1200]}
+            sizes="(min-width: 1280px) 390px, (min-width: 1024px) calc((100vw - 112px) / 3), (min-width: 768px) calc((100vw - 96px) / 3), calc((100vw - 56px) / 2)"
+            formats={["avif"]}
+            fallbackFormat="webp"
+            loading={eager ? "eager" : "lazy"}
+            decoding="async"
+          />
+        </div>
+      </div>
+    )}
+    <div class="pt-2">
+      <h2
+        lang={post.data.lang}
+        class="mb-2 text-xl leading-tight font-normal text-foreground md:text-2xl"
+      >
+        {post.data.title}
+      </h2>
+      <p class="flex flex-wrap items-center gap-x-3 text-sm font-normal text-foreground-secondary">
+        {category && <span>{category}</span>}
+        <span lang={post.data.lang}>
+          {post.data.lang === "en" ? "English" : "Français"}
+        </span>
+        <time class="whitespace-nowrap" datetime={pubDate.toISOString()}>
+          {formatDate(pubDate)}
+        </time>
+      </p>
+    </div>
+  </a>
+</article>

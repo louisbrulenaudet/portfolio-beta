@@ -21,10 +21,10 @@ Run from the repo root; each script runs in its app directory, next to `cloudfla
 
 | Task | Command | Notes |
 |------|---------|-------|
-| Dev server | `pnpm --filter=<app> dev` (`cf dev`) | Runs Vite and forwards only `--mode`; ports stay in `vite.config.ts` (rule `backend/ports`). Background task and readiness: skill `run-app` |
-| Build | `pnpm turbo run build --filter=<app>` (`cf build`) | Production mode; writes `.cloudflare/output/v1/` |
-| `Env` types | `pnpm types` (`cf workers types`, worker-api) | The turbo `types` task also runs before `check-types`; front-app has type generation off |
-| Startup profile | `pnpm --filter=worker-api exec cf workers check --prebuilt --mode production`, after a build | JSON bundle size and startup timings; writes `worker-startup.cpuprofile` (gitignored). Needs a Worker entrypoint, so not front-app |
+| Dev server | `pnpm dev` | Astro on 5174 and `cf dev` on 8700. Use the `run-app` skill for local checks |
+| Build | `pnpm turbo run build --filter=<app>` | `front-app` runs `astro build && vite build`. Direct `cf build` skips packaging here |
+| `Env` types | `pnpm types` | Both apps generate types before `check-types` |
+| Startup profile | `pnpm --filter=worker-api exec cf workers check --prebuilt --mode production`, after a build | JSON bundle size and startup timings; writes `worker-startup.cpuprofile` (gitignored). Both apps have Worker entrypoints |
 | Deploy, upload | `pnpm run deploy`, `pnpm run upload` | Humans and CD only |
 
 ## Production (read-only)
@@ -50,9 +50,9 @@ Allowed during a production investigation the user asked for; hand the command o
 ## Local data
 
 - `--local` runs a command against a short-lived Miniflare instead of the account: KV keys (`cf kv keys …`), D1 (`cf d1 raw`, `cf d1 migrations list|apply`), R2 objects (`cf r2 objects …`). A command with no local equivalent errors instead of falling through to the account.
-- `--local` defaults to `state/` under cf's global config directory, which is neither the app's dev state nor writable in the Claude Code sandbox. To use what `cf dev` wrote, run it from the app with `--persist-to .cloudflare/state`: `pnpm --filter=<app> exec cf kv keys list … --local --persist-to .cloudflare/state`.
+- `--local` defaults to `state/` under cf's global config directory, which is neither the app's dev state nor writable in the Codex sandbox. To use what `cf dev` wrote, run it from the app with `--persist-to .cloudflare/state`: `pnpm --filter=<app> exec cf kv keys list … --local --persist-to .cloudflare/state`.
 - Resource commands take API IDs (a D1 database ID, not its name).
-- While `cf dev` runs, the Local Explorer API answers on `http://localhost:8700/cdn-cgi/local/explorer/api` (`:5174` for front-app); trace and log queries: skill `run-app`.
+- While `cf dev` runs, the Local Explorer API answers on `http://localhost:8700/cdn-cgi/local/explorer/api`; trace and log queries: skill `run-app`.
 
 ## Output and exit codes
 
@@ -74,7 +74,7 @@ For the hand-off: promote or roll back with `pnpm --filter=<app> exec cf workers
 
 - Local values come from a gitignored Worker `.env` or the shell (`SENTRY_DSN=… pnpm dev`; turbo passes `SENTRY_DSN` to `worker-api#dev`), never a `.dev.vars`; unset means Sentry is off in dev. The Vite plugin aborts on an env file it cannot read and the agent sandbox denies `**/.env`, so the agent session sets `SKIP_ENV_FILES=1` and sandboxed runs skip the `.env` (rule `backend/workers-config`).
 - Deployed secrets are declared with `bindings.secret()`; the `test` mode and Previews use `bindings.text("")` for `SENTRY_DSN`. Values go up with `--secrets-file <path>` on `cf deploy` / `cf workers versions create` (a JSON file outside the checkout, e.g. under `$TMPDIR`, deleted after use: a dotenv file expands `$VAR` and yields to a same-named process environment variable, even an empty one), or one at a time with `read -rs V && pnpm --filter=<app> exec cf workers secrets update <NAME> --worker <app>-production --type secret_text --text "$V"; unset V`, which keeps the value out of shell history - users and CD only.
-- Every `apps/front-app/.env*` file holds public `VITE_*` values only, and the sandbox reads them through the `**/apps/front-app/.env*` allow, because `build` hashes them as inputs.
+- Frontend overrides use only `PUBLIC_*`. Use shell values with `SKIP_ENV_FILES=1` in the sandbox. Never read a denied environment file.
 
 ## Still Wrangler
 

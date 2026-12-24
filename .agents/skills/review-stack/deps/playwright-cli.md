@@ -3,12 +3,12 @@ id: playwright-cli
 summary: browser checks for agents, .playwright/cli.config.json, sandbox exclusion
 families: [agents]
 packages: [@playwright/cli]
-paths: [.playwright/**, .agents/skills/run-app/SKILL.md, .claude/skills/playwright-cli]
+paths: [.playwright/**, .agents/skills/run-app/SKILL.md, .agents/skills/playwright-cli]
 ---
 
 # Playwright CLI
 
-`playwright-cli`, the headless browser that agents drive to render the SPA, read its console and network, and evaluate router and query state during skill `run-app`.
+`playwright-cli`, the headless browser that agents drive to render the frontend, read its console and network, and check static pages and native browser interactions during skill `run-app`.
 
 ## Ground truth
 
@@ -23,7 +23,7 @@ paths: [.playwright/**, .agents/skills/run-app/SKILL.md, .claude/skills/playwrig
 - [.playwright/cli.config.json](../../../../.playwright/cli.config.json) - browser, `isolated`, `launchOptions`
 - Root `@playwright/cli` devDependency and the `browser` script in [package.json](../../../../package.json)
 - The browser-check step of [skill run-app](../../run-app/SKILL.md) and every `pnpm exec playwright-cli` command it documents
-- `.claude/settings.json`: the `Bash(pnpm exec playwright-cli *)` allow and the `sandbox.excludedCommands` entry; `.gitignore` and `.vscode/settings.json` entries for `.playwright-cli/`
+- Check `.codex/config.toml` and `.gitignore` for local browser constraints.
 
 ## Probe
 
@@ -35,7 +35,7 @@ Read the scope; run `pnpm exec playwright-cli --help` once. Never open a browser
 - **Config**: `cli.config.json` keys are valid at the installed version; headless and isolated sessions stay on, so no profile state leaks between runs.
 - **Sandbox fit**: the `excludedCommands` pattern still matches how the binary is invoked; artifact and cache directories are gitignored.
 - **Version currency**: new commands or output modes that would replace an `eval` snippet or a manual step in `run-app`; the vendored skill matches the installed CLI.
-- **Agent loop**: a rendered-SPA check stays a short, copyable command sequence whose output an agent can parse.
+- **Agent loop**: a rendered-frontend check stays a short, copyable command sequence whose output an agent can parse.
 
 ## Critical when
 
@@ -43,7 +43,7 @@ A command or flag `run-app` documents is removed or renamed, so the browser chec
 
 ## Overlaps
 
-The dev servers, ports, and smoke script belong to skill `run-app` and rule `backend/ports`; sandbox and permission policy as a whole belongs to `claude-code`; router and query state shapes belong to `tanstack-router` and `tanstack-query`.
+The dev servers, ports, and smoke script belong to skill `run-app` and rule `backend/ports`; sandbox and permission policy as a whole belongs to `codex`.
 
 ## Accepted
 

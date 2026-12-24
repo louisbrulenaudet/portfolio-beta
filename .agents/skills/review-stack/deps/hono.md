@@ -3,7 +3,7 @@ id: hono
 summary: worker-api routing, middleware order, validation, errors
 families: [workers]
 packages: [hono, @hono/zod-validator, @hono/cli]
-paths: [apps/worker-api/src/**, packages/hono-middleware/**, .claude/rules/backend/hono-gateway.md]
+paths: [apps/worker-api/src/**, packages/hono-middleware/**, .codex/instructions/backend/hono-gateway.md]
 ---
 
 # Hono
@@ -37,7 +37,7 @@ Read `index.ts` and every route file; trace one request through the middleware c
 - **Error handling**: centralized `onError`/`HTTPException`; no internals leaked; consistent JSON error envelope.
 - **Workers fit**: no Node-only APIs; streaming handled correctly where present; no blocking work on hot paths.
 - **Version currency**: deprecated helpers replaced; built-in middleware adopted where it removes hand-rolled code.
-- **Agent loop**: contract-first loop documented (DTOs → routes → SPA client together); route tests runnable per app; new endpoints reflected in nested AGENTS.md.
+- **Agent loop**: contract-first loop documented (DTOs → routes → frontend client together); route tests runnable per app; new endpoints reflected in nested AGENTS.md.
 
 ## Critical when
 
@@ -49,4 +49,4 @@ Schema design and inference belong to `zod`; `cloudflare.config.ts` bindings and
 
 ## Accepted
 
-- Middleware order and each middleware's rationale in [.claude/rules/backend/hono-gateway.md](../../../../.claude/rules/backend/hono-gateway.md).
+- Middleware order and each middleware's rationale in [.codex/instructions/backend/hono-gateway.md](../../../../.codex/instructions/backend/hono-gateway.md).

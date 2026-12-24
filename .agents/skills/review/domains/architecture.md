@@ -1,7 +1,6 @@
 ---
 id: architecture
 summary: workspace layout, boundaries and dependency direction, Worker roles, RPC vs HTTP, data ownership, trust boundaries between components
-model: sonnet
 ---
 
 # Architecture
@@ -11,12 +10,12 @@ Is the monorepo shaped the way root `AGENTS.md` says - the right code in the rig
 ## Ground truth
 
 - Root [AGENTS.md](../../../../AGENTS.md): Worker Prefixes, Where to Put Things, Enforced Boundaries, Decision Checklist.
-- Rules: [core/boundaries](../../../../.claude/rules/core/boundaries.md), [core/turborepo](../../../../.claude/rules/core/turborepo.md), [backend/service-bindings](../../../../.claude/rules/backend/service-bindings.md), [contracts/contracts](../../../../.claude/rules/contracts/contracts.md), [quality/naming](../../../../.claude/rules/quality/naming.md), [frontend/react](../../../../.claude/rules/frontend/react.md) (Layout).
+- Rules: [core/boundaries](../../../../.codex/instructions/core/boundaries.md), [core/turborepo](../../../../.codex/instructions/core/turborepo.md), [backend/service-bindings](../../../../.codex/instructions/backend/service-bindings.md), [contracts/contracts](../../../../.codex/instructions/contracts/contracts.md), [quality/naming](../../../../.codex/instructions/quality/naming.md), [frontend/astro](../../../../.codex/instructions/frontend/astro.md).
 - Skill `turborepo` for `turbo query` and task-graph semantics (version-matched docs under `node_modules/turbo/docs`).
 
 ## Scope
 
-[pnpm-workspace.yaml](../../../../pnpm-workspace.yaml), root and every workspace `package.json` and `turbo.json`, root [turbo.json](../../../../turbo.json) `boundaries.tags`, every `apps/*/cloudflare.config.ts` (bindings only), `apps/*/src/index.ts`, `packages/*/src/index.ts` and `exports` maps, each workspace's `AGENTS.md` + `CLAUDE.md`. A path or workspace focus narrows to that workspace and its direct dependents.
+[pnpm-workspace.yaml](../../../../pnpm-workspace.yaml), root and every workspace `package.json` and `turbo.json`, root [turbo.json](../../../../turbo.json) `boundaries.tags`, every `apps/*/cloudflare.config.ts` (bindings only), `apps/*/src/index.ts`, `packages/*/src/index.ts` and `exports` maps, each workspace's `AGENTS.md`. A path or workspace focus narrows to that workspace and its direct dependents.
 
 ## Probe
 
@@ -29,10 +28,10 @@ Is the monorepo shaped the way root `AGENTS.md` says - the right code in the rig
 - **Worker-to-Worker**: service-binding RPC addressed by Worker name in the caller's `cloudflare.config.ts`, never HTTP to a public URL and never a package import; public HTTP only on gateway, `webhook-*`, `mcp-*`, `front-*`; background or retriable work goes to a queue (or Workflows for multi-step), not a fire-and-forget subrequest.
 - **Data ownership**: each DB schema, migration, and binding lives in exactly one owning `worker-*` / `queue-*` under `src/db/`; never `packages/db-*`; never the same data binding on two apps; others reach it by RPC or a queue.
 - **Contracts and public API**: a shape crossing a Worker, HTTP, queue, or webhook boundary lives in `@repo/dtos-common` (rule `contracts/contracts`); shared value sets in `@repo/enums-common`; packages expose a minimal `exports` map and consumers never deep-import past it; `@repo/typescript-config` and `@repo/vitest-config` stay config-only.
-- **App registration**: every app under `apps/` declares `monorepo.role` (one `http-gateway` at most), `monorepo.deployOrder` (callees before callers), and `monorepo.healthPath`; nothing else lists apps; every `apps/*`, `packages/*`, and `hooks/` directory has its `AGENTS.md` + `CLAUDE.md` pair.
+- **App registration**: every app under `apps/` declares `monorepo.role` (one `http-gateway` at most), `monorepo.deployOrder` (callees before callers), and `monorepo.healthPath`; nothing else lists apps; every `apps/*`, `packages/*`, and `hooks/` directory has its `AGENTS.md`.
 - **Trust boundaries between components**: map each principal (browser, provider webhook, MCP client, calling Worker) to the surface it reaches and the capability behind it; for each hop, compare what the caller guarantees with what the callee assumes (an RPC method that trusts a tenant or user field its caller never verified, a queue consumer that trusts the producer's payload identity); name which field is authoritative for identity at each hop.
 - **Durable copies**: for any sensitive data, list every place it persists (DB, KV, cache, queue, DLQ, logs, Sentry) and check the owning app's `AGENTS.md` states retention and deletion for each (rule `core/guardrails`, Sensitive data).
-- **Frontend structure**: `front-*` layout per rule `frontend/react` (pages, thin routes, services + `queryOptions` pairs, `#/*` imports); the SPA reaches backends over HTTP only.
+- **Frontend structure**. Check static Astro pages, validated collections, typed props and HTTP-only gateway access.
 
 ## Critical when
 
@@ -44,5 +43,5 @@ Turborepo task keys and caching (`dependsOn`, inputs, `global`) belong to `revie
 
 ## Accepted
 
-- Package allow-lists and their rationale: rule [core/boundaries](../../../../.claude/rules/core/boundaries.md).
-- The transit-node `check-types` pattern and root `//#` tasks: rule [core/turborepo](../../../../.claude/rules/core/turborepo.md).
+- Package allow-lists and their rationale: rule [core/boundaries](../../../../.codex/instructions/core/boundaries.md).
+- The transit-node `check-types` pattern and root `//#` tasks: rule [core/turborepo](../../../../.codex/instructions/core/turborepo.md).

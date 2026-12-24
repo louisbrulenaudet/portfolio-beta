@@ -40,7 +40,6 @@ docs:
   - changed-files:
       - any-glob-to-any-file:
           - "**/AGENTS.md"
-          - "**/CLAUDE.md"
           - README.md
 
 ci:
@@ -59,9 +58,7 @@ agent:
   - changed-files:
       - any-glob-to-any-file:
           - .agents/**
-          - .claude/**
           - .codex/**
-          - .cursor/**
           - skills-lock.json
 
 root:
@@ -79,5 +76,5 @@ root:
 dependencies:
   - head-branch: "^dependabot/"
 
-cursor:
-  - head-branch: "^cursor/"
+codex:
+  - head-branch: "^codex/"
