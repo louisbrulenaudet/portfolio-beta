@@ -157,6 +157,10 @@ async function checkPool(width) {
   const laptop = page.getByRole("button", { name: "MacBook Pro noir" });
   const box = await laptop.boundingBox();
   assert.ok(box);
+  await page.waitForFunction((top) => {
+    const rect = document.querySelector("[data-mesh]")?.getBoundingClientRect();
+    return rect && Math.abs(rect.top - top) > 0.1;
+  }, box.y);
   await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
   await settleLayout();
   if (width === 390) {
@@ -247,6 +251,7 @@ async function checkFloats(width) {
   await settleLayout();
   const after = await waterPose();
   assert.equal(after.time, before.time, "Pause must freeze the wave clock");
+  assert.equal(after.y, before.y, "Pause must stop the laptop bobbing");
   assert.ok(after.x > before.x + 15, "Paused waterline must follow the laptop");
   await laptop.press("Escape");
   await settleLayout();
@@ -306,7 +311,7 @@ async function waterPose() {
     if (!(pool instanceof Float32Array && pose instanceof Float32Array)) {
       throw new Error("Missing water pose");
     }
-    return { time: pool[2], x: pose[0] };
+    return { time: pool[2], x: pose[0], y: pose[1] };
   });
 }
 

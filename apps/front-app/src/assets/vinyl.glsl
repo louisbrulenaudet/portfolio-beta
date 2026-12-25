@@ -175,29 +175,28 @@ void main(){
   }
   // Heat-pressed seam and gathered vinyl.
   float weld=exp(-abs(local.z)*38.);
-  float fold=sin(72.*seam+5.*sin(11.*seam)+local.z*19.);
-  float grain=sin(143.*seam+sin(26.*seam)*4.+local.z*35.);
-  fold+=grain*.4;
+  float fold=sin(52.*seam+4.*sin(11.*seam)+local.z*19.);
+  fold*=1.-smoothstep(.02,.08,fwidth(seam));
   float pinch=exp(-abs(local.z)*13.);
   c*=1.-pinch*abs(fold)*.1;
-  n=normalize(n+vec3(p.y,-p.x,0.)*fold*(.011+.11*pinch+.09*weld));
+  n=normalize(n+vec3(p.y,-p.x,0.)*fold*(.008+.065*pinch+.04*weld));
   vec3 r=reflect(vec3(0.,0.,-1.),n);
   float rim=pow(1.-n.z,2.4);
   float light=dot(n,normalize(vec3(-.54,.8,.69)));
   float glint=max(0.,dot(r,normalize(vec3(-.55,.72,.56))));
   float strip=exp(-pow(abs(r.x+.47*r.y-.79)*14.,2.))*smoothstep(-.1,.38,r.y);
   // Glossy clear coat, warm sun and a cool reflection below the waterline.
-  vec3 col=c*(.67+.47*light-.16*weld);
+  vec3 col=c*(.65+.46*light-.14*weld);
   vec3 pool=vec3(.09,.62,.86);
   float bounce=smoothstep(-.25,.84,-r.y);
   col+=pool*(.155*bounce+rim*.45);
-  col+=vec3(.98,.94,.87)*(.2*pow(glint,9.)+.96*pow(glint,128.));
-  col+=.64*strip+.19*smoothstep(.68,.95,r.y);
+  col+=vec3(.98,.94,.87)*(.24*pow(glint,8.)+.78*pow(glint,76.));
+  col+=.46*strip+.17*smoothstep(.68,.95,r.y);
   float sky=smoothstep(.25,.78,r.y+.18*sin(5.*r.x));
   col=mix(col,vec3(.85,.96,1.),sky*(.07+.32*rim));
   float glimmer=sin(12.*r.x+5.*sin(r.y*4.))*sin(17.*r.y-4.*r.x);
-  col+=vec3(.54,.91,1.)*bounce*(.052+.19*smoothstep(.62,.95,glimmer));
-  col+=.21*rim+.1*weld;
+  col+=vec3(.54,.91,1.)*bounce*(.05+.11*smoothstep(.48,.95,glimmer));
+  col+=.23*rim+.085*weld;
   if(base.r<.009 && p.y>0.) {
     // Limit glare on the dark display so the editor stays legible.
     float glass=panel(p-vec2(0.,.35),vec2(.615,.28),.058);

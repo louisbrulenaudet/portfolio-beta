@@ -37,6 +37,7 @@ async function studio(vinyl?: string) {
     return undefined;
   }
   gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.SCISSOR_TEST);
   surface.addEventListener("webglcontextlost", () => {
     shared = undefined;
   });
@@ -44,7 +45,7 @@ async function studio(vinyl?: string) {
 }
 let shared: ReturnType<typeof studio> | undefined;
 
-export async function makeTexture(gl: WebGL2RenderingContext, url?: string) {
+async function makeTexture(gl: WebGL2RenderingContext, url?: string) {
   // Unprinted models still need a complete sampler.
   let image: HTMLImageElement | ImageData;
   if (url) {
@@ -106,28 +107,27 @@ export async function renderer(button: HTMLButtonElement, lost: () => void) {
   });
   const size = Math.min(
     maxResolution,
-    Math.ceil(button.offsetWidth * Math.min(2, devicePixelRatio)),
+    Math.ceil(button.offsetWidth * (devicePixelRatio > 1.5 ? 2 : 1.5)),
   );
   canvas.width = canvas.height = size;
-  // Sizing resets the context. Replace every pixel, including transparent cutouts.
+  // Replace every pixel, including transparent cutouts.
   target.globalCompositeOperation = "copy";
   // The poster and the model share a transform. Only a reaction needs a mesh.
   canvas.hidden = true;
   button.firstElementChild?.append(canvas);
-  let previousAction = 0;
   return (pose: number[], index: number, action: number) => {
-    if (previousAction === action) {
+    if (!action && canvas.hidden) {
       return;
     }
-    previousAction = action;
     canvas.hidden = !action;
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.bindVertexArray(geometry);
     gl.viewport(0, maxResolution - size, size, size);
+    gl.scissor(0, maxResolution - size, size, size);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform3fv(angle, pose);
     gl.uniform2f(motion, index, action);
     gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
-    target.drawImage(surface, 0, 0);
+    target.drawImage(surface, 0, 0, size, size, 0, 0, size, size);
   };
 }

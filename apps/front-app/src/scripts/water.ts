@@ -1,5 +1,5 @@
 import { waveSpeed, spread, frequency, damping } from "./gear-physics";
-import { compile, makeTexture } from "./gear-renderer";
+import { compile } from "./gear-renderer";
 
 export function bindWater(
   stage: HTMLElement,
@@ -10,11 +10,10 @@ export function bindWater(
   const waves = new Float32Array(48);
   const poses = new Float32Array(stage.childElementCount * 8);
   let seconds = 0,
-    activeUntil = 2.5,
+    activeUntil = 0,
     index = 0,
     frame = 0,
     last = 0,
-    lastDraw = 0,
     visible = false,
     moving = false,
     started = false;
@@ -35,31 +34,28 @@ export function bindWater(
     }
   };
   const draw = (now: number) => {
-    // Never carry time across sleep. Keep the final pose even on a short frame.
+    // At rest skip every other 60 Hz frame. Keep slower displays at native cadence.
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
-    const elapsed = (now - lastDraw) / 1000;
     const surface = !reduced.matches && paint;
     const flowing = surface && !paused.checked;
-    const pending = surface && elapsed < 0.032;
-    if (moving || !pending) {
+    const active = moving || seconds < activeUntil;
+    if (!flowing || active || dt >= 0.021 || !last) {
       if (flowing) {
         seconds += dt;
       }
       moving = tick(dt, flowing ? seconds : -1, poses) && !reduced.matches;
-      if (surface && !pending) {
-        surface(seconds, last ? elapsed : 1 / 30);
-        lastDraw = now;
+      if (surface) {
+        surface(seconds, dt);
       }
       last = now;
     }
-    frame =
-      moving || pending || (flowing && seconds < activeUntil)
-        ? requestAnimationFrame(draw)
-        : 0;
+    frame = moving || flowing ? requestAnimationFrame(draw) : 0;
   };
   const start = async () => {
-    // Keep the CSS surface if the texture or shader fails.
-    paint = await water(stage, waves, poses).catch(() => undefined);
+    // Keep the CSS surface if the shader fails.
+    paint = await water(stage, waves, poses, () => {
+      paint = undefined;
+    }).catch(() => undefined);
     schedule();
   };
   const update = () => {
@@ -81,12 +77,12 @@ export function bindWater(
   let previous = -Infinity;
   const ripple = (e: PointerEvent) => {
     const hover = e.type === "pointermove";
-    if (hover && (e.buttons || e.timeStamp - previous < 85)) {
+    if (hover && (e.buttons || e.timeStamp - previous < 110)) {
       return;
     }
     previous = e.timeStamp;
     const rect = stage.getBoundingClientRect();
-    disturb(e.clientX - rect.x, e.clientY - rect.y, hover ? 0.72 : 2.4);
+    disturb(e.clientX - rect.x, e.clientY - rect.y, hover ? 0.38 : 1.45);
   };
   stage.parentElement?.addEventListener("pointermove", ripple);
   stage.parentElement?.addEventListener("pointerdown", ripple);
@@ -105,16 +101,14 @@ async function water(
   stage: HTMLElement,
   waves: Float32Array,
   poses: Float32Array,
+  lost: () => void,
 ) {
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", { antialias: false, depth: false });
   if (!gl) {
     return undefined;
   }
-  const [uniform] = await Promise.all([
-    compile(gl, stage.dataset.water),
-    makeTexture(gl, stage.dataset.floor),
-  ]);
+  const uniform = await compile(gl, stage.dataset.water);
   if (!uniform) {
     return undefined;
   }
@@ -122,22 +116,22 @@ async function water(
   const floats = uniform("floats");
   const pulses = uniform("pulses");
   gl.uniform4f(uniform("profile"), waveSpeed, spread, frequency, damping);
-  let budget = 1_200_000,
+  let budget = 1_600_000,
     headroom = 0;
-  canvas.addEventListener("webglcontextlost", () => canvas.remove());
+  canvas.addEventListener("webglcontextlost", () => {
+    canvas.remove();
+    lost();
+  });
   stage.before(canvas);
   return (seconds: number, dt: number) => {
     // A missed water deadline costs ten good frames. Ignore isolated stalls.
     headroom += dt > 0.044 ? -10 : 1;
     if (headroom <= -50 || headroom >= 60) {
       budget = Math.min(
-        1_200_000,
-        Math.max(150_000, budget * (headroom > 0 ? 2 : 0.5)),
+        1_600_000,
+        Math.max(300_000, budget * (headroom > 0 ? 1.2 : 0.75)),
       );
       headroom = 0;
-    }
-    if (!canvas.isConnected) {
-      return;
     }
     const width = stage.clientWidth;
     const height = stage.clientHeight;

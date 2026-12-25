@@ -6,7 +6,9 @@ uniform vec4 profile; // speed, spread, frequency, damping
 // Centre, width, rotation, then velocity, grip (1) or negative reaction time, lift.
 uniform vec4 floats[18];
 out float edge;
-out vec4 samples;
+out vec2 point;
+out vec2 caustics;
+out float shadow;
 out vec2 detail;
 out vec3 surface;
 out vec4 light;
@@ -17,7 +19,11 @@ float hull(int id, vec2 v) {
     vec2 d=abs(v)-vec2(.266,.27);
     return length(max(d,0.))-.081;
   }
-  if(id<3) return length(vec2(v.x*1.98,v.y))*.65-.254;
+  if(id<3) {
+    float sole=length(vec2(v.x*1.98,v.y))*.65-.254;
+    float opening=length(vec2(v.x*1.48,v.y+.176))-.117;
+    return max(sole,-opening);
+  }
   if(id==3) {
     vec2 cat=max(abs(v+vec2(0.,.04))-vec2(.105,.078),0.);
     float hole=min(length(cat)-.14,abs(v.x)-.109+max(.18-v.y,0.));
@@ -43,6 +49,8 @@ void main(){
   gl_Position=vec4(uv*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
   vec2 p=uv*pool.xy;
   float t=pool.z;
+  float depth=clamp(min(pool.x,pool.y)*.083,24.,84.);
+  point=p;
   vec2 q=.015*p;
   vec2 tide=vec2(q.y+q.x*.64+t*.74,q.x-q.y*.7-t*.58);
   vec2 drift=vec2(sin(tide.x),cos(tide.y));
@@ -54,7 +62,7 @@ void main(){
   // Evaluate at vertices so the light remains smooth across triangle edges.
   float focus=.42*(.64*cos(tide.x)+.7*sin(tide.y))
              +.13*(2.84*cos(wind.x)-3.8*sin(wind.y));
-  vec3 slope=vec3(.42*drift+.29*swell+.13*chop,.45*focus);
+  vec3 slope=vec3(.32*drift+.21*swell+.08*chop,.45*focus);
   detail=p*.094+vec2(.73,-.52)*t+swell+chop*.62;
   // Keep the strongest reflections outside the reading area.
   float outer=smoothstep(.15,.55,length(uv-.5));
@@ -77,11 +85,20 @@ void main(){
   }
   // A shallow meniscus bends the reflection along the closest waterline.
   edge=60.;
+  shadow=36.;
+  // Trace the light back to the surface. The projected floor occupies a
+  // smaller rectangle and the ray bends up the wall at its lower edge.
+  vec2 bed=p+3.*slope.xy;
+  float path=clamp(min(bed.x,pool.y-bed.y)/depth,0.,1.);
+  vec2 ray=(bed-.5*pool.xy)/(1.-2.*depth*path/pool.xy)+.5*pool.xy
+           +depth*path*vec2(.76,-1.15);
   vec2 rim=vec2(0.);
   for(int j=0;j<9;j++){
     vec4 obj=floats[j*2], motion=floats[j*2+1];
     vec2 d=p-obj.xy;
-    if(obj.z<=0.||length(d)>.56*obj.z+35.)continue;
+    vec2 projected=ray-obj.xy;
+    float reach=.56*obj.z+35.;
+    if(obj.z<=0.||min(length(d),length(projected))>reach)continue;
     float grip=max(0.,motion.z);
     float width=obj.z*(1.+.046*motion.w+.055*grip);
     float contact=1.;
@@ -102,6 +119,9 @@ void main(){
     }
     float c=cos(obj.w), s=sin(obj.w);
     mat2 turn=mat2(c,s,-s,c);
+    float shade=hull(j,turn*projected/width)*width;
+    shadow=min(shadow,shade+7.*(1.-contact));
+    if(length(d)>reach)continue;
     vec2 local=turn*d/width;
     vec2 radial=d/max(1.,length(d));
     // A flat side pushes a sheet of water perpendicular to its edge.
@@ -121,60 +141,69 @@ void main(){
       light.w=max(0.,motion.w)*(.5+.5*forward);
     }
   }
-  float meniscus=exp(-abs(edge-4.)*.08)*light.z;
-  slope.xy+=(.21*drift+.53*rim)*meniscus;
+  float meniscus=exp(-abs(edge-3.)*.1)*light.z;
+  slope.xy+=(.14*drift+.35*rim)*meniscus;
   detail+=rim*meniscus+0.6*slope.xy;
-  float ratio=pool.x/(1.77778*pool.y);
-  vec2 aspect=min(vec2(1.),vec2(ratio,1./ratio));
-  vec2 normal=slope.xy;
-  float strength=length(normal);
-  vec2 displacement=normal/(1.+.21*strength);
-  vec2 offset=(uv-.5)*.967*aspect;
-  vec2 px=aspect/pool.xy;
-  vec2 coord=.5+offset+px*(displacement*(9.+5.*outer)+2.*current);
-  // Refract the second light field more strongly at the passing wavefront.
-  vec2 fine=.5+mat2(1.37,.36,-.36,1.37)*offset
-            +px*(current*29.+swell*8.-drift*6.+displacement*16.);
-  samples=vec4(clamp(coord,.001,.999),1.-abs(mod(fine,2.)-1.));
+  vec2 displacement=slope.xy/(1.+.34*length(slope.xy));
+  vec2 lattice=p*(3.141593/clamp(depth*1.73,68.,133.));
+  caustics=lattice+.58*current+.38*drift+.22*swell+.075*chop+.46*displacement;
   surface=vec3(displacement,slope.z);
 }
 // fragment
 #version 300 es
 precision highp float;
 in float edge;
-in vec4 samples;
+in vec2 point;
+in vec2 caustics;
+in float shadow;
 in vec2 detail;
 in vec3 surface;
 in vec4 light;
-uniform sampler2D floorMap;
+uniform vec3 pool;
 out vec4 color;
 
 void main(){
-  vec3 water=texture(floorMap,samples.xy).rgb;
-  float strand=texture(floorMap,samples.zw).r;
-  // Overlapping capillary waves break the sky reflection into narrow glints.
-  float ripple=sin(detail.x+.76*detail.y+sin(detail.y))*
-               cos(detail.y*1.43-.45*detail.x);
+  float depth=clamp(min(pool.x,pool.y)*.083,24.,84.);
+  vec2 p=point+surface.xy*7.;
+  vec2 nearSide=p/depth, farSide=(pool.xy-p)/depth;
+  vec2 wall=min(nearSide,farSide);
+  vec2 corner=max(1.34-wall,0.);
+  float inset=.34-length(corner)+max(0.,min(wall.x,wall.y)-1.34);
+  float border=min(wall.x,wall.y);
+  float floorMask=smoothstep(-.032,.032,inset);
+  // Sunlight reaches the left and lower walls. The other walls shade the floor.
+  float shade=smoothstep(-.14,.12,min(nearSide.y-2.1,farSide.x-1.86));
+  float litWall=smoothstep(-.18,.18,min(nearSide.y,farSide.x)-min(nearSide.x,farSide.y));
+  vec3 deep=vec3(.055,.32,.59);
+  vec3 wallColor=mix(deep,vec3(.035,.49,.79),litWall)
+                 +vec3(.045,.15,.13)*pow(max(0.,1.-border),2.);
+  vec3 floorColor=mix(vec3(.076,.389,.72),vec3(.13,.637,.908),shade);
+  vec3 water=mix(wallColor,floorColor,floorMask);
+  water-=vec3(.024,.077,.105)*exp(-abs(inset)*9.);
+  water+=vec3(.014,.036,.034)*smoothstep(0.,1.,border)*light.y;
+
+  // Intersect two families of refracted rays. Changing focal width breaks
+  // the crests into short arcs instead of painting a grid on the surface.
+  vec2 phase=caustics+.24*sin(caustics.yx*1.6+surface.z);
+  vec2 blur=.5+.5*sin(phase.yx*1.38+phase*.6+light.y);
+  vec2 distanceToFocus=sin(phase);
+  vec2 lines=exp(-distanceToFocus*distanceToFocus*(5.+56.*blur));
+  lines*=.2+.8*blur;
+  float rays=lines.x+lines.y+.33*lines.x*lines.y;
+  float illumination=mix(.26*litWall,shade,floorMask);
+  water+=vec3(.23,.305,.126)*illumination*(.49+.51*light.x)*rays;
+  float occlusion=1.-smoothstep(-7.,7.,shadow);
+  water=mix(water,vec3(.018,.265,.604),occlusion*(.32+.32*illumination));
+
+  float ripple=sin(detail.x+.76*detail.y+sin(detail.y))*cos(detail.y*1.43-.45*detail.x);
   float capillary=sin(detail.x*2.7-detail.y+ripple)*cos(detail.y*3.1+detail.x);
-  vec2 sun=vec2(-.65,.76);
-  float reflection=dot(surface.xy,sun)+.21*ripple;
-  float caustic=clamp(surface.z,-1.5,1.5);
-  float sky=smoothstep(.24,.96,reflection);
-  // Only a narrow range of normals reflects the sun into the camera.
-  vec2 glint=surface.xy+vec2(.22*ripple,.16*sin(detail.x)+.08*capillary)-.87*sun;
-  float sunlight=1.-smoothstep(.0,.028,dot(glint,glint));
-  water+=vec3(.055,.078,.084)*caustic*(.55+.45*light.x);
-  water+=vec3(.036,.054,.041)*reflection;
-  water+=light.x*(vec3(.15,.125,.08)*sky*sky+vec3(.62,.54,.42)*sunlight);
-  // Thin strands split and merge as the focal distance changes.
-  float focus=smoothstep(.18,.62,strand+.14*caustic+.038*ripple);
-  float crossing=focus*smoothstep(.15,.55,water.r);
-  float rays=(strand-.14)*(.19+.08*light.y)+focus*(.12+.09*caustic)+.13*crossing;
-  water+=vec3(1.,.81,.49)*rays*(.14+.86*light.x);
-  water+=vec3(.15,.09,.04)*water.r*(ripple+.28*capillary);
-  float band=edge-3.+3.*ripple+2.*reflection;
-  water*=1.-.24*exp(-abs(band)*.12)*light.z;
-  water+=vec3(.69,.94,1.)*exp(-abs(band-4.)*.36)*
-         ((.44+.30*ripple)*light.z+.48*light.w);
+  vec2 glint=surface.xy+vec2(.17*ripple,.16*sin(detail.x)+.09*capillary)-vec2(-.42,.51);
+  float reflection=dot(glint,glint);
+  water+=vec3(.04,.081,.072)*clamp(surface.z,-1.5,1.5);
+  water+=light.x*(.07*exp(-reflection*10.)+.84*exp(-reflection*270.));
+  float band=edge-2.+1.8*ripple;
+  water*=1.-.12*exp(-abs(band)*.16)*light.z;
+  water+=vec3(.59,.89,1.)*exp(-abs(band-3.)*.45)*
+         ((.22+.16*ripple)*light.z+.35*light.w);
   color=vec4(water,1.);
 }

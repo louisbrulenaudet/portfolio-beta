@@ -79,6 +79,23 @@ it("keeps a held float under the pointer and clears the text after release", () 
   expect(a.y).toBeGreaterThanOrEqual(20);
 });
 
+it("keeps a resting float near the heading after clearing it", () => {
+  const a = puck(150);
+  const text = {
+    offsetLeft: 20,
+    offsetTop: 88,
+    offsetWidth: 280,
+    offsetHeight: 80,
+  };
+  const impact = vi.fn<(x: number, y: number) => void>();
+  for (let frame = 0; frame < 60; frame++) {
+    steer(a, text, 1 / 30);
+    simulate([a], 320, 220, 1 / 30, impact);
+  }
+  expect(a.y).toBeLessThan(74);
+  expect(a.y).toBeGreaterThan(65);
+});
+
 it("clears the project link in one step without motion on a narrow phone", () => {
   const a = puck(161);
   const text = {

@@ -58,12 +58,12 @@ export function steer(
   const sideways = dx < dy && text.offsetLeft > a.size;
   const depth = (sideways ? dx : dy) + a.size * (dt ? 0.38 : 0.5);
   if (depth > 0) {
-    // With reduced motion there is no second frame to finish the move.
-    const push = dt ? dt * Math.min(1400, 38 * depth) : depth;
+    // Correct the overlap without adding momentum to a throw.
+    const push = dt ? depth * (1 - Math.exp(-dt * 8)) : depth;
     if (sideways) {
-      a[dt ? "vx" : "x"] += x < 0 ? -push : push;
+      a.x += x < 0 ? -push : push;
     } else {
-      a[dt ? "vy" : "y"] += y < 0 ? -push : push;
+      a.y += y < 0 ? -push : push;
     }
   }
 }

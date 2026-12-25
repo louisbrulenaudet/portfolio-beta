@@ -20,6 +20,7 @@ function object(button: HTMLButtonElement, index: number) {
     pose,
     index,
     action: 0,
+    bob: 0,
     originX: 0,
     originY: 0,
     wakeX: 0,
@@ -34,19 +35,19 @@ function home(a: Object3D, dx = 0, dy = 0) {
   a.originY = a.button.offsetTop;
   a.wakeX = a.x = a.originX + dx;
   a.wakeY = a.y = a.originY + dy;
-  a.bank = a.pitch = a.lift = 0;
+  a.bank = a.pitch = a.lift = a.bob = 0;
   a.size = a.button.offsetWidth;
   a.vx = a.vy = a.angle = a.spin = a.action = 0;
 }
 
 function render(a: Object3D, dt: number, poses: Float32Array) {
   const { button, draw } = a;
-  const y = a.y - 8 * a.lift;
-  const roll = a.angle + a.bank * 0.13;
+  const y = a.y - 6 * a.lift + 2.5 * a.bob;
+  const roll = a.angle + a.bank * 0.09 + a.bob * 0.012;
   if (draw) {
     a.action = Math.max(0, a.action - dt * 0.86);
   }
-  const action = Math.ceil(a.action * 35) / 35;
+  const action = draw ? a.action : 0;
   draw?.(a.pose, a.index, action);
   poses.set(
     [
@@ -61,8 +62,7 @@ function render(a: Object3D, dt: number, poses: Float32Array) {
     ],
     a.index * 8,
   );
-  button.style.transform = `translate(${a.x - a.originX}px,${y - a.originY}px) rotateX(${a.pitch * 0.36}rad) rotate(${roll}rad)`;
-  button.style.setProperty("--lift", String(a.lift));
+  button.style.transform = `translate(${a.x - a.originX}px,${y - a.originY}px) rotateX(${a.pitch * 0.26}rad) rotate(${roll}rad) scale(${1 + a.lift * 0.046})`;
   if (!a.held) {
     if (Math.hypot(a.vx, a.vy, a.spin * a.size) >= 4) {
       return true;
@@ -90,7 +90,7 @@ function move(a: Object3D, e: KeyboardEvent) {
 function activation(a: Object3D, wake: () => void) {
   let loading = false;
   return async () => {
-    if (loading) {
+    if (loading || a.action) {
       return;
     }
     a.action = 1;
@@ -98,6 +98,7 @@ function activation(a: Object3D, wake: () => void) {
       loading = true;
       a.draw = await renderer(a.button, () => {
         a.draw = undefined;
+        a.action = 0;
       }).catch(() => undefined);
       loading = false;
     }
@@ -227,9 +228,12 @@ export function initPlayground() {
   const pool = bindWater(stage, paused, reduced, (dt, time, poses) => {
     for (const a of objects) {
       if (time >= 0) {
+        if (!a.held) {
+          a.bob = Math.sin(time * 1.18 + a.index * 2.4);
+        }
         floatOnWaves(a, pool.waves, time, dt);
       }
-      steer(a, intro, reduced.matches ? 0 : dt);
+      steer(a, intro, time < 0 ? 0 : dt);
     }
     simulate(
       objects,
