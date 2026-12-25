@@ -1,5 +1,8 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import github from "@/assets/github.webp";
+import Arrow from "@/components/ui/Arrow.astro";
 import { getTagUrl } from "@/utils/blog";
 import BlogPostCard from "./BlogPostCard.astro";
 
@@ -11,7 +14,7 @@ interface Props {
   activeTag?: string | null;
   emptyMessage?: string;
   belowFold?: boolean;
-  allTags: string[];
+  allTags?: string[];
   headingLevel?: 1 | 2;
 }
 
@@ -26,80 +29,84 @@ const {
   allTags,
   headingLevel = 2,
 } = Astro.props;
-
-const baseTagLinkClass =
-  "text-lg md:text-xl font-extralight whitespace-nowrap rounded-sm transition-colors duration-200 focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-primary";
-const activeTagLinkClass = `${baseTagLinkClass} text-foreground font-normal`;
-const inactiveTagLinkClass = `${baseTagLinkClass} text-foreground-secondary hover:text-foreground`;
 ---
 
-<section lang="fr" class="mx-auto max-w-7xl">
-  <div lang={titleLang} class="mb-4">
-    {headingLevel === 1 ? (
-      <h1 class="text-3xl font-normal text-foreground md:text-4xl">
-        {pageTitle}
-      </h1>
-    ) : (
-      <h2 class="text-3xl font-normal text-foreground md:text-4xl">
-        {pageTitle}
-      </h2>
-    )}
-  </div>
-  {description && (
-    <p class="mb-6 max-w-3xl text-foreground-secondary">{description}</p>
-  )}
-  <nav class="scrollable mb-10 overflow-x-auto">
-    <div class="relative min-w-fit">
-      <ul class="flex items-center gap-4 py-2 md:gap-6">
-        <li>
-          <a
-            href="/blog"
-            class={
-              activeTag === null ? activeTagLinkClass : inactiveTagLinkClass
-            }
-            aria-label="Filtrer les articles - Afficher tous les articles"
-            aria-current={activeTag === null ? "page" : undefined}
-          >
-            Tous
-          </a>
-        </li>
-        {allTags.map((tag: string) => (
-          <li>
-            <a
-              href={getTagUrl(tag)}
-              class={
-                activeTag === tag ? activeTagLinkClass : inactiveTagLinkClass
-              }
-              aria-label={`Filtrer les articles par tag: ${tag}`}
-              aria-current={activeTag === tag ? "page" : undefined}
-            >
-              {tag}
-            </a>
-          </li>
-        ))}
-      </ul>
+<section lang="fr" class:list={["library", { shell: headingLevel === 1 }]}>
+  {headingLevel === 1 ? (
+    <div class="masthead">
+      <h1>{pageTitle}</h1>
+      {!activeTag && (
+        <Image src={github} alt="" width={148} height={148} loading="eager" />
+      )}
     </div>
-  </nav>
-
-  <ol
-    class="grid grid-cols-2 gap-6 gap-y-8 md:grid-cols-3"
-    style="contain: layout style; list-style: none"
-  >
-    {posts.length > 0 ? (
-      posts.map((post, index) => {
-        const isEagerLoading = !belowFold && index < 3;
-        return (
-          <li>
-            <BlogPostCard post={post} eager={isEagerLoading} />
-          </li>
-        );
-      })
-    ) : (
-      <li class="col-span-full">
-        <p class="py-12 text-center text-foreground-secondary">
-          {emptyMessage}
-        </p>
+  ) : (
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 lang={titleLang}>{pageTitle}</h2>
+      <a href="/blog" class="text-link">
+        Tous les articles <Arrow />
+      </a>
+    </div>
+  )}
+  {description && (
+    <p class="mt-5 max-w-3xl leading-relaxed text-foreground-secondary">
+      {description}
+    </p>
+  )}
+  {allTags && (
+    <nav
+      aria-label="Filtrer les articles"
+      class="mt-8 flex flex-wrap gap-x-6 text-foreground-secondary"
+    >
+      {[null, ...allTags].map((tag) => (
+        <a
+          class="underline-link"
+          href={tag ? getTagUrl(tag) : "/blog"}
+          aria-current={activeTag === tag ? "page" : undefined}
+        >
+          {tag ?? "Tous"}
+        </a>
+      ))}
+    </nav>
+  )}
+  <ol class="mt-6 border-b border-quaternary">
+    {posts.map((post, index) => (
+      <li>
+        <BlogPostCard
+          post={post}
+          eager={!belowFold && index < 2}
+          headingLevel={headingLevel === 1 ? 2 : 3}
+        />
       </li>
-    )}
+    ))}
+    {posts.length === 0 && <li>{emptyMessage}</li>}
   </ol>
 </section>
+
+<style>
+  .masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .masthead img {
+    width: clamp(4rem, 11vw, 10rem);
+    transition: rotate 0.6s var(--ease-ui-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .masthead:hover img {
+      rotate: 60deg;
+    }
+  }
+  h1 {
+    font-size: clamp(2.4rem, 9vw, 8.5rem);
+    line-height: 1;
+    letter-spacing: -0.058em;
+  }
+  @media (max-width: 28rem) {
+    nav {
+      font-size: 0.875rem;
+      column-gap: 1rem;
+    }
+  }
+</style>

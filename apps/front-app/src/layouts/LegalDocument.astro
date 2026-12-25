@@ -59,9 +59,9 @@ const documentUrl = id
     <Header />
     <main id="main" class="relative bg-background pt-30">
       <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-4">
-        <article class="mb-20 w-full text-center text-foreground">
+        <article class="mb-20 w-full text-left text-foreground">
           <header class="mb-6 sm:mb-8">
-            <div class="flex items-center justify-center space-x-4 text-base">
+            <div class="flex items-center space-x-4 text-base">
               <time class="font-semibold" datetime={pubDate.toISOString()}>
                 {formatDate(pubDate, lang)}
               </time>
@@ -76,25 +76,18 @@ const documentUrl = id
             </div>
           </header>
 
-          <h1 class="mt-10 mb-10 text-3xl font-normal text-balance text-foreground sm:text-4xl lg:text-6xl">
-            {title}
-          </h1>
+          <h1 class="mb-8">{title}</h1>
           {description && (
-            <p class="mx-auto max-w-xl text-left text-foreground">
-              {description}
-            </p>
+            <p class="max-w-2xl text-left text-foreground">{description}</p>
           )}
 
-          <section class="legal-body mx-auto mt-4 max-w-xl text-left text-foreground sm:mt-6 lg:mt-8">
+          <section class="legal-body mt-4 max-w-2xl text-left text-foreground sm:mt-6 lg:mt-8">
             <slot />
           </section>
         </article>
       </div>
     </main>
     <Footer />
-    <script>
-      import "../scripts/partials/navbar.component.ts";
-    </script>
     <slot name="scripts" />
   </body>
 </html>

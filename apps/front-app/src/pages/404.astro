@@ -24,24 +24,16 @@ import { formatPageTitle } from "@/utils/title";
       class="mx-auto flex min-h-screen w-full max-w-7xl flex-1 flex-col justify-center bg-background px-4 sm:px-6 lg:px-8"
     >
       <div class="mx-auto w-full max-w-[600px] text-left">
-        <h1 class="mb-6 text-6xl font-normal text-balance text-foreground">
-          Page introuvable
-        </h1>
+        <h1 class="mb-6 text-foreground">Page introuvable</h1>
         <p class="mb-8 text-lg text-foreground">
           La page que vous recherchez n'existe pas ou a été déplacée.
         </p>
-        <a
-          href="/"
-          class="hover-underline-animated inline-block font-light text-primary"
-        >
+        <a href="/" class="text-link">
           Retour à l'accueil
         </a>
       </div>
     </main>
     <Footer />
-    <script>
-      import "../scripts/partials/navbar.component.ts";
-    </script>
     <slot name="scripts" />
   </body>
 </html>

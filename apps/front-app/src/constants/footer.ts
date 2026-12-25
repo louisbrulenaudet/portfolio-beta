@@ -28,7 +28,7 @@ export interface FooterBottomLink {
 
 export const FOOTER_SECTIONS: readonly FooterSection[] = [
   {
-    title: "À propos",
+    title: "Informations",
     items: [
       {
         href: "/legal/accessibilite",
@@ -238,5 +238,5 @@ export const FOOTER_BOTTOM_LINKS: readonly FooterBottomLink[] = [
     rel: "noopener",
   },
   { href: "/legal/accessibilite", text: "Accessibilité", rel: "noopener" },
-  { href: "/sitemap-index.xml", text: "Site Map", rel: "noopener" },
+  { href: "/sitemap-index.xml", text: "Plan du site", rel: "noopener" },
 ];

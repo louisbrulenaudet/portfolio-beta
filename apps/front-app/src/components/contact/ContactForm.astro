@@ -22,7 +22,15 @@ interface Props {
 const { formId = "contact-form" } = Astro.props;
 ---
 
-<form method="post" id={formId} class="flex flex-col gap-6 md:gap-5" novalidate>
+<form
+  method="post"
+  id={formId}
+  class="mt-12 flex flex-col gap-6 border-t border-dashed border-quaternary pt-10 md:gap-5"
+  novalidate
+>
+  <p class="text-sm text-foreground-secondary">
+    Les champs marqués d’un astérisque (*) sont obligatoires.
+  </p>
   <div class="flex flex-col gap-2">
     <label
       for={`${formId}-subject`}
@@ -36,6 +44,7 @@ const { formId = "contact-form" } = Astro.props;
     <select
       id={`${formId}-subject`}
       name="subject"
+      aria-describedby={`${formId}-subject-error`}
       required
       aria-required="true"
       class={FORM_SELECT_CLASS}
@@ -45,11 +54,14 @@ const { formId = "contact-form" } = Astro.props;
         <option value={opt.value}>{opt.label}</option>
       ))}
     </select>
+    <p hidden id={`${formId}-subject-error`} class="text-sm text-error">
+      Choisissez un sujet.
+    </p>
   </div>
 
   <div class="flex flex-col gap-2">
     <label for={`${formId}-email`} class="text-sm font-medium text-foreground">
-      Contact{" "}
+      Adresse e-mail{" "}
       <span class="text-error" aria-hidden="true">
         *
       </span>
@@ -58,11 +70,16 @@ const { formId = "contact-form" } = Astro.props;
       type="email"
       id={`${formId}-email`}
       name="email"
-      placeholder="E-mail"
+      autocomplete="email"
+      aria-describedby={`${formId}-email-error`}
+      placeholder="vous@exemple.fr"
       required
       aria-required="true"
       class={FORM_INPUT_CLASS}
     />
+    <p hidden id={`${formId}-email-error`} class="text-sm text-error">
+      Saisissez une adresse e-mail valide.
+    </p>
   </div>
 
   <div class="flex flex-col gap-2">
@@ -76,20 +93,24 @@ const { formId = "contact-form" } = Astro.props;
     <textarea
       id={`${formId}-message`}
       name="message"
+      aria-describedby={`${formId}-message-error`}
       maxlength={CONTACT_MESSAGE_MAX_LENGTH}
       placeholder="Message"
       rows="6"
       class={FORM_TEXTAREA_CLASS}
     ></textarea>
+    <p hidden id={`${formId}-message-error`} class="text-sm text-error">
+      Raccourcissez votre message.
+    </p>
   </div>
 
   <div class="flex flex-col gap-2">
     <div class="flex items-center justify-start">
       <div
-        class="cf-turnstile"
+        class="cf-turnstile w-full"
         data-sitekey={TURNSTILE_SITE_KEY}
         data-theme="auto"
-        data-size="normal"
+        data-size="flexible"
         data-refresh-expired="manual"
         data-retry="never"
         data-callback="onTurnstileSuccess"
@@ -151,13 +172,4 @@ const { formId = "contact-form" } = Astro.props;
     </a>
     .
   </noscript>
-  {!TURNSTILE_SITE_KEY && (
-    <p>
-      Formulaire indisponible. Écrivez à{" "}
-      <a href="mailto:contact@louisbrulenaudet.com">
-        contact@louisbrulenaudet.com
-      </a>
-      .
-    </p>
-  )}
 </form>

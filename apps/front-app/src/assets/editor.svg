@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="400" viewBox="0 0 880 400">
+  <path fill="#101426" d="M0 0h880v400H0z"/>
+  <path fill="#22293b" d="M0 0h880v43H0z"/>
+  <circle cx="52" cy="24" r="9" fill="#ff6058"/>
+  <circle cx="79" cy="24" r="9" fill="#ffbe30"/>
+  <circle cx="106" cy="24" r="9" fill="#2bce4e"/>
+  <path fill="#30394c" d="M0 43h53v332H0z"/>
+  <path fill="#1e2435" d="M53 43h124v332H53z"/>
+  <path stroke="#b5c3de" stroke-width="5" fill="none" d="M17 70h18v23H17zM23 70v-6h18v23h-5M33 140l9 10M13 180l-1 75m0-45 24-19"/>
+  <circle cx="25" cy="132" r="12" fill="none" stroke="#b5c3de" stroke-width="5"/>
+  <path fill="#39516c" d="M53 155h124v32H53z"/>
+  <path fill="#26b7ff" d="M177 43h185v5H177zM0 370h880v30H0z"/>
+  <g font-family="monospace" font-size="21" font-weight="bold" fill="#b9c9e6">
+    <text x="66" y="81">PROJECT</text>
+    <text x="65" y="120" fill="#ffd47f">⌄ src</text>
+    <text x="75" y="179" fill="#52d6ff">pool.ts</text>
+    <text x="76" y="214">wave.ts</text>
+    <text x="76" y="249">ui.ts</text>
+    <text x="73" y="301" fill="#85c8a9">README</text>
+    <text x="200" y="74" fill="#5ed5ff">TS pool.ts</text>
+    <text x="392" y="74" fill="#8a94b4">wave.ts</text>
+  </g>
+  <g font-family="monospace" font-size="32" font-weight="bold" fill="#e1edff">
+    <text x="225" y="126" textLength="558.25" lengthAdjust="spacingAndGlyphs"><tspan fill="#ef93ff">import </tspan>{ <tspan fill="#77deff">Wave</tspan> } <tspan fill="#ef93ff">from </tspan><tspan fill="#ffa464">'./wave'</tspan></text>
+    <text x="225" y="192" textLength="442.75" lengthAdjust="spacingAndGlyphs"><tspan fill="#c596ff">const </tspan><tspan fill="#77deff">pool</tspan> = <tspan fill="#ef93ff">new </tspan><tspan fill="#5bffc8">Wave</tspan>()</text>
+    <text x="225" y="239" textLength="423.5" lengthAdjust="spacingAndGlyphs"><tspan fill="#77deff">pool</tspan>.<tspan fill="#ffdb78">on</tspan>(<tspan fill="#ff9a68">'move'</tspan>, p <tspan fill="#ef93ff">=&gt;</tspan> {</text>
+    <text x="262" y="286" textLength="404.25" lengthAdjust="spacingAndGlyphs"><tspan fill="#77deff">pool</tspan>.<tspan fill="#ffe478">ripple</tspan>(p.x, p.y)</text>
+    <text x="225" y="333" textLength="38.5" lengthAdjust="spacingAndGlyphs">})</text>
+  </g>
+  <path stroke="#7789a9" stroke-width="8" d="M190 115h13m-13 67h13m-13 47h13m-13 47h13m-13 47h13"/>
+</svg>

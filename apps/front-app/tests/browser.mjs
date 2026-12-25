@@ -56,6 +56,21 @@ await using context = await chromium.launchPersistentContext(profile.path, {
 });
 
 const page = await context.newPage();
+// Never contact Turnstile or deliver mail from the browser checks.
+await page.route("https://challenges.cloudflare.com/**", (route) =>
+  route.fulfill({
+    contentType: "application/javascript",
+    body: `
+      const token = document.createElement("input");
+      token.type = "hidden";
+      token.name = "cf-turnstile-response";
+      token.value = "test";
+      document.querySelector("form").append(token);
+      window.turnstile = { reset: () => window.onTurnstileSuccess() };
+      window.onTurnstileSuccess();
+    `,
+  }),
+);
 const errors = [];
 page.on("pageerror", (error) => errors.push([page.url(), error.message]));
 
@@ -107,22 +122,330 @@ async function checkViewport(width) {
   await page.setViewportSize({ width, height: 900 });
   await visit("/");
   await page.screenshot({ path: join(directory, `home-${width}.png`) });
+  await checkHero(width);
+  await checkReading();
+  await checkCorrespondence();
+}
+
+/** @param {number} width */
+async function checkHero(width) {
+  await checkPool(width);
   if (width === 390) {
-    const toggle = page.getByRole("button", { name: "Ouvrir le menu" });
-    await toggle.click();
-    await page.locator("#mobile-menu").waitFor();
-    await page.keyboard.press("Escape");
-    await toggle.waitFor();
-    assert.equal(
-      await toggle.evaluate((el) => el === document.activeElement),
-      true,
-    );
+    await checkMobileMenu();
   }
+  await checkFloats(width);
+  await page.getByRole("link", { name: "Découvrir mes projets" }).click();
+  await page.waitForURL("**/#projets");
+  await checkProjects();
+}
+
+async function settleLayout() {
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(resolve);
+          });
+        });
+      }),
+  );
+}
+
+/** @param {number} width */
+async function checkPool(width) {
+  const laptop = page.getByRole("button", { name: "MacBook Pro noir" });
+  const box = await laptop.boundingBox();
+  assert.ok(box);
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
+  await settleLayout();
+  if (width === 390) {
+    await page.setViewportSize({ width, height: 950 });
+    await laptop.press("Shift+ArrowRight");
+    await page.waitForFunction(
+      (x) =>
+        (document.querySelector("[data-mesh]")?.getBoundingClientRect().left ??
+          0) >
+        x + 40,
+      box.x,
+    );
+    await page.setViewportSize({ width, height: 930 });
+    await settleLayout();
+    const moved = await laptop.boundingBox();
+    assert.ok(moved && moved.x > box.x + 40, "Resizing reset the laptop");
+    await laptop.press("Escape");
+    await page.setViewportSize({ width, height: 900 });
+  }
+  assert.deepEqual(
+    await page.evaluate(() =>
+      performance
+        .getEntriesByType("resource")
+        .filter((entry) => new URL(entry.name).pathname.endsWith(".bin"))
+        .map((entry) => entry.name),
+    ),
+    [],
+    "Passive waves should not download 3D meshes",
+  );
+}
+
+async function checkMobileMenu() {
+  const toggle = page.getByRole("button", { name: "Ouvrir le menu" });
+  await toggle.click();
+  await page.locator("#mobile-menu").waitFor();
+  const menu = page.locator("#mobile-menu");
+  const contact = menu.getByRole("link", { name: "Contact" });
+  await contact.focus();
+  await page.keyboard.press("Tab");
+  assert.equal(
+    await menu.evaluate((el) => el.contains(document.activeElement)),
+    true,
+  );
+  await page.keyboard.press("Escape");
+  await toggle.waitFor();
+  assert.equal(
+    await toggle.evaluate((el) => el === document.activeElement),
+    true,
+  );
+}
+
+/** @param {number} width */
+async function checkFloats(width) {
+  const logos = [
+    "GitHub",
+    "Hugging Face",
+    "Qonto",
+    "Python",
+    "TypeScript",
+    "Terminal de macOS",
+  ];
+  await Promise.all(
+    logos.map(async (logo) => {
+      const item = page.getByRole("button", { name: `Bouée ${logo}` });
+      assert.ok(await item.isEnabled());
+      assert.ok(
+        await item.evaluate((el) => {
+          const rect = el.getBoundingClientRect();
+          return (
+            document
+              .elementFromPoint(
+                rect.x + rect.width / 2,
+                rect.y + rect.height / 2,
+              )
+              ?.closest("button") === el
+          );
+        }),
+        `Cannot grab ${logo} at ${width}px`,
+      );
+    }),
+  );
+  const laptop = page.getByRole("button", { name: "MacBook Pro noir" });
+  const pause = page.getByRole("checkbox", { name: "Suspendre les vagues" });
+  await pause.check();
+  await settleLayout();
+  const before = await waterPose();
+  await laptop.press("ArrowRight");
+  await settleLayout();
+  const after = await waterPose();
+  assert.equal(after.time, before.time, "Pause must freeze the wave clock");
+  assert.ok(after.x > before.x + 15, "Paused waterline must follow the laptop");
+  await laptop.press("Escape");
+  await settleLayout();
+  assert.ok(
+    Math.abs(
+      (await waterPose()).x -
+        (await laptop.evaluate((el) =>
+          el instanceof HTMLElement ? el.offsetLeft : NaN,
+        )),
+    ) < 1,
+  );
+  await checkGithubCutout();
+  // Measure the home pose before the earlier hover wave can tilt the laptop.
+  const origin = await laptop.boundingBox();
+  assert.ok(origin);
+  await pause.uncheck();
+  await laptop.press("ArrowRight");
+  await page.waitForFunction(
+    (left) =>
+      (document.querySelector("[data-mesh]")?.getBoundingClientRect().left ??
+        0) >
+      left + 15,
+    origin.x,
+  );
+  await laptop.press("Enter");
+  await page.getByRole("button", { name: "Replacer les objets" }).click();
+  await page.waitForFunction(
+    (left) =>
+      Math.abs(
+        (document.querySelector("[data-mesh]")?.getBoundingClientRect().left ??
+          0) - left,
+      ) < 1,
+    origin.x,
+  );
+  assert.equal(new URL(page.url()).hash, "");
+}
+
+async function waterPose() {
+  return page.locator(".playground > canvas").evaluate((canvas) => {
+    const gl =
+      canvas instanceof HTMLCanvasElement && canvas.getContext("webgl2");
+    if (!gl) {
+      throw new Error("Missing water surface");
+    }
+    /** @type {unknown} */
+    const program = gl.getParameter(gl.CURRENT_PROGRAM);
+    if (!(program instanceof WebGLProgram)) {
+      throw new Error("Missing water program");
+    }
+    /** @type {unknown} */
+    const pool = gl.getUniform(program, gl.getUniformLocation(program, "pool"));
+    /** @type {unknown} */
+    const pose = gl.getUniform(
+      program,
+      gl.getUniformLocation(program, "floats[0]"),
+    );
+    if (!(pool instanceof Float32Array && pose instanceof Float32Array)) {
+      throw new Error("Missing water pose");
+    }
+    return { time: pool[2], x: pose[0] };
+  });
+}
+
+async function checkGithubCutout() {
+  const github = page.getByRole("button", { name: "Bouée GitHub" });
+  await github.press("Enter");
+  // During a turn the outer rim crosses the opening below the cat.
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector(".github canvas");
+    if (!(canvas instanceof HTMLCanvasElement)) {
+      return false;
+    }
+    const ctx = canvas.getContext("2d");
+    return (
+      ctx &&
+      ctx.getImageData(canvas.width * 0.55, canvas.height * 0.85, 1, 1)
+        .data[3] > 200
+    );
+  });
+  await github.press("Escape");
+  await settleLayout();
+  assert.equal(await github.locator("img").isVisible(), true);
+  assert.equal(await github.locator("canvas").isVisible(), false);
+  const pixels = await github.locator("canvas").evaluate((canvas) => {
+    if (!(canvas instanceof HTMLCanvasElement)) {
+      throw new Error("Missing GitHub canvas");
+    }
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      throw new Error("Cannot read the GitHub canvas");
+    }
+    /** @param {number} x */
+    const alpha = (x) =>
+      ctx.getImageData(canvas.width * x, canvas.height * 0.85, 1, 1).data[3];
+    return [alpha(0.55), alpha(0.72)];
+  });
+  assert.deepEqual(
+    pixels,
+    [0, 255],
+    "GitHub must keep its opening and rim after rotation",
+  );
+}
+
+async function checkProjects() {
+  const projects = page.getByRole("region", { name: "Projets sélectionnés" });
+  assert.deepEqual(
+    await projects
+      .locator('article a[href^="https://github.com/"]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    [
+      "https://github.com/louisbrulenaudet/docutron",
+      "https://github.com/louisbrulenaudet/legalkit-pipeline",
+      "https://github.com/louisbrulenaudet/ragoon",
+    ],
+  );
+}
+
+async function checkReading() {
   await visit("/blog");
+  await page
+    .getByRole("link", { name: "Juridique", exact: true })
+    .first()
+    .click();
+  await page.waitForURL("**/blog/juridique");
+  await checkPage();
   await page.locator("article a").first().click();
   await page.waitForURL(/\/blog\/[^/]+$/u);
   await checkPage();
+  const paragraph = page.locator(".article-body p").first();
+  await paragraph.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const selection = document.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+  });
+  const marker = page.getByRole("button", { name: "Surligner" });
+  await marker.click();
+  const marked = () => page.evaluate(() => CSS.highlights.get("ink")?.size);
+  assert.equal(await marked(), 1);
+  await page
+    .getByRole("button", { name: "Annuler le dernier surlignage" })
+    .click();
+  assert.equal(await marked(), 0);
+}
+
+async function checkCorrespondence() {
   await visit("/contact");
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        /** @param {string} value */
+        writeText(value) {
+          document.body.dataset.copied = value;
+        },
+      },
+    });
+  });
+  await page.getByRole("button", { name: "Copier l’adresse" }).click();
+  assert.equal(
+    await page.locator("body").getAttribute("data-copied"),
+    "contact@louisbrulenaudet.com",
+  );
+  if (await page.locator("form").count()) {
+    await checkContact();
+  } else {
+    assert.ok(
+      await page.locator('main a[href^="mailto:"]').first().isVisible(),
+    );
+  }
+}
+
+async function checkContact() {
+  let requests = 0;
+  await page.route("**/api/v1/email/send", (route) => {
+    requests += 1;
+    return route.fulfill({
+      status: requests === 1 ? 500 : 200,
+      json: { success: requests === 2 },
+      headers: { "Access-Control-Allow-Origin": "*" },
+    });
+  });
+  const send = page.getByRole("button", { name: /Envoyer/u });
+  await send.click();
+  const subject = page.getByRole("combobox");
+  assert.ok(await subject.evaluate((el) => el === document.activeElement));
+  assert.equal(await page.locator('[aria-invalid="true"]').count(), 2);
+  assert.equal(requests, 0);
+  await subject.selectOption({ index: 1 });
+  const email = page.getByLabel("Adresse e-mail");
+  await email.fill("test@example.org");
+  await send.click();
+  await page.getByRole("alert").waitFor();
+  assert.equal(await email.inputValue(), "test@example.org");
+  await send.click();
+  await page.locator("#contact-form-success").waitFor();
+  assert.equal(await email.inputValue(), "");
+  assert.equal(requests, 2);
+  await page.unroute("**/api/v1/email/send");
 }
 
 /**
@@ -314,6 +637,28 @@ await paths.reduce(async (previous, path) => {
   await previous;
   await checkMetadata(path);
 }, Promise.resolve());
+await page.setViewportSize({ width: 320, height: 568 });
+await visit("/");
+const controls = await page
+  .getByRole("button", { name: "Replacer les objets" })
+  .boundingBox();
+assert.ok(
+  controls && controls.y + controls.height <= 568,
+  "Reset is below the fold",
+);
+await page.setViewportSize({ width: 740, height: 320 });
+await page.getByRole("button", { name: "Ouvrir le menu" }).click();
+const landscapeLinks = page.getByRole("dialog").getByRole("link");
+await landscapeLinks.last().waitFor();
+assert.ok(
+  await landscapeLinks.evaluateAll((links) =>
+    links.every((link) => {
+      const { height, bottom } = link.getBoundingClientRect();
+      return height >= 44 && bottom <= window.innerHeight;
+    }),
+  ),
+);
+await page.keyboard.press("Escape");
 await checkViewport(390);
 await checkViewport(1440);
 assert.deepEqual(errors, []);

@@ -1,82 +1,56 @@
-const toggleElement = document.getElementById("menu-toggle");
-const mainHeaderElement = document.getElementById("main-header");
-const mobileMenuElement = document.getElementById("mobile-menu");
+const toggle = document.getElementById("menu-toggle");
+const menu = document.getElementById("mobile-menu");
 
-if (
-  !toggleElement ||
-  !mainHeaderElement ||
-  !mobileMenuElement ||
-  !(toggleElement instanceof HTMLButtonElement)
-) {
-  if (import.meta.env.DEV) {
-    console.warn("Required navigation elements not found for navbar script.");
-  }
-} else {
-  const toggle = toggleElement;
-  const mainHeader = mainHeaderElement;
-  const mobileMenu = mobileMenuElement;
-
-  function isMenuOpen(): boolean {
-    return toggle.getAttribute("aria-expanded") === "true";
-  }
-
-  function setMenuOpen(open: boolean): void {
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute(
-      "aria-label",
-      open ? "Fermer le menu" : "Ouvrir le menu",
-    );
-    document.body.classList.toggle("overflow-hidden", open);
-    mainHeader.classList.toggle("h-full", open);
-    if (open) {
-      mobileMenu.classList.remove("hidden");
-      mobileMenu.classList.add("flex");
-    } else {
-      mobileMenu.classList.add("hidden");
-      mobileMenu.classList.remove("flex");
-    }
-  }
-
-  function handleToggleClick(): void {
-    setMenuOpen(!isMenuOpen());
-  }
-
-  toggle.addEventListener("click", handleToggleClick);
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && isMenuOpen()) {
-      setMenuOpen(false);
-      toggle.focus();
-    }
+if (toggle instanceof HTMLButtonElement && menu instanceof HTMLDialogElement) {
+  toggle.addEventListener("click", () => {
+    menu.showModal();
+    toggle.setAttribute("aria-expanded", "true");
   });
-
-  document.addEventListener("click", (event: MouseEvent) => {
-    if (!isMenuOpen()) {
+  menu.addEventListener("close", () => {
+    toggle.setAttribute("aria-expanded", "false");
+  });
+  const first = menu.querySelector("button");
+  const last = menu.querySelector<HTMLAnchorElement>("a:last-child");
+  menu.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab" || !first || !last) {
       return;
     }
-
-    const target = event.target;
-    if (!(target instanceof HTMLElement)) {
-      return;
-    }
-    const isClickOnToggle = target === toggle || toggle.contains(target);
-    const isClickInMenu = mobileMenu.contains(target);
-
-    if (!isClickOnToggle && !isClickInMenu) {
-      setMenuOpen(false);
+    if (event.shiftKey && event.target === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && event.target === last) {
+      event.preventDefault();
+      first.focus();
     }
   });
-
-  const mediaQuery = window.matchMedia("(min-width: 1024px)");
-  function handleMediaChange(e: MediaQueryListEvent): void {
-    if (e.matches && isMenuOpen()) {
-      setMenuOpen(false);
+  menu.addEventListener("click", (event) => {
+    if (
+      event.target instanceof Element &&
+      (event.target.closest("button, a") || event.target === menu)
+    ) {
+      menu.close();
     }
-  }
-
-  if (mediaQuery.matches && isMenuOpen()) {
-    setMenuOpen(false);
-  }
-
-  mediaQuery.addEventListener("change", handleMediaChange);
+  });
+  window
+    .matchMedia("(min-width: 48rem)")
+    .addEventListener("change", (event) => {
+      if (event.matches) {
+        menu.close();
+      }
+    });
 }
+
+const sectionLinks = document.querySelectorAll<HTMLAnchorElement>(
+  '#main-header a[href^="/#"]',
+);
+function markSection() {
+  for (const link of sectionLinks) {
+    if (location.pathname === "/" && link.hash === location.hash) {
+      link.setAttribute("aria-current", "location");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }
+}
+markSection();
+window.addEventListener("hashchange", markSection);

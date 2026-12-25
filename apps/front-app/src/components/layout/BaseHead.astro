@@ -1,6 +1,8 @@
 ---
 import "../../styles/global.css";
 import type { ImageMetadata } from "astro";
+import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import serif from "@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url";
 import { getImage } from "astro:assets";
 import portrait from "@/assets/Louis-brule-naudet.webp";
 import { config } from "@/config";
@@ -54,6 +56,20 @@ const previewAlt = image
   name="viewport"
   content="width=device-width,initial-scale=1,viewport-fit=cover"
 />
+<link
+  rel="preload"
+  href={geist}
+  as="font"
+  type="font/woff2"
+  crossorigin="anonymous"
+/>
+<link
+  rel="preload"
+  href={serif}
+  as="font"
+  type="font/woff2"
+  crossorigin="anonymous"
+/>
 <meta name="color-scheme" content="light dark" />
 <style is:inline>
   @media (prefers-reduced-motion: no-preference) {
@@ -78,7 +94,7 @@ const previewAlt = image
 />
 <meta
   name="theme-color"
-  content="#000000"
+  content="#101012"
   media="(prefers-color-scheme: dark)"
 />
 <meta name="robots" content={robotsContent} />

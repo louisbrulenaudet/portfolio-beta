@@ -13,6 +13,14 @@ const NETWORK_ERROR_MESSAGE =
   "Une erreur réseau est survenue. Veuillez vérifier votre connexion et réessayer.";
 const SUCCESS_MESSAGE = "Votre message a été envoyé avec succès.";
 
+function setFieldError(field: HTMLElement, invalid: boolean) {
+  const hint = document.getElementById(`${field.id}-error`);
+  if (hint) {
+    hint.hidden = !invalid;
+    field.setAttribute("aria-invalid", String(invalid));
+  }
+}
+
 export function initContactForm(formId: string): void {
   const formElement = document.getElementById(formId);
   if (!(formElement instanceof HTMLFormElement)) {
@@ -29,6 +37,16 @@ export function initContactForm(formId: string): void {
   if (!submitButton || !errorMessage || !successMessage) {
     return;
   }
+
+  form.addEventListener("input", (event) => {
+    if (
+      event.target instanceof HTMLElement &&
+      event.target.getAttribute("aria-invalid") === "true"
+    ) {
+      setFieldError(event.target, false);
+      errorMessage.hidden = true;
+    }
+  });
 
   let sending = false;
   const reset = initTurnstile(form, (ready) => {
@@ -49,7 +67,25 @@ export function initContactForm(formId: string): void {
       Object.fromEntries(new FormData(form)),
     );
     if (!result.success) {
-      errorMessage.textContent = VALIDATION_ERROR_MESSAGE;
+      let firstInvalid: HTMLElement | undefined;
+      for (const issue of result.error.issues) {
+        const name = issue.path[0];
+        if (name === "subject" || name === "email" || name === "message") {
+          const field = form.elements.namedItem(name);
+          if (field instanceof HTMLElement) {
+            setFieldError(field, true);
+            firstInvalid ??= field;
+          }
+        }
+      }
+      if (firstInvalid) {
+        firstInvalid.focus();
+      } else {
+        reset();
+      }
+      errorMessage.textContent = firstInvalid
+        ? VALIDATION_ERROR_MESSAGE
+        : TURNSTILE_ERROR_MESSAGE;
       errorMessage.hidden = false;
       return;
     }

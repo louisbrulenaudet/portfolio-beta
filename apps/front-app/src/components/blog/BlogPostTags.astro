@@ -13,7 +13,7 @@ const { tags } = Astro.props;
     {tags.map((t: string) => (
       <a
         href={getTagUrl(t)}
-        class="hover-underline-animated text-foreground-secondary underline-offset-4 transition-colors duration-200 hover:text-foreground"
+        class="underline-link text-foreground-secondary"
         aria-label={`Voir tous les articles tagués ${t}`}
       >
         {t}

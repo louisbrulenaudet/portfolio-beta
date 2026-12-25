@@ -7,7 +7,6 @@ import { config } from "./src/config.ts";
 export default defineConfig({
   site: config.siteUrl,
   trailingSlash: "never",
-  prefetch: true,
   image: { responsiveStyles: true },
   integrations: [
     {

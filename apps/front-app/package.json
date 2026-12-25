@@ -3,6 +3,8 @@
   "description": "Astro portfolio and blog on Cloudflare Workers",
   "version": "0.0.0",
   "dependencies": {
+    "@fontsource-variable/geist": "catalog:",
+    "@fontsource-variable/source-serif-4": "catalog:",
     "@repo/dtos-common": "workspace:*",
     "@repo/enums-common": "workspace:*"
   },
