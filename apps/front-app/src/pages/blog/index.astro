@@ -1,0 +1,67 @@
+---
+import BlogPostGrid from "@/components/blog/BlogPostGrid.astro";
+import BaseHead from "@/components/layout/BaseHead.astro";
+import Footer from "@/components/layout/Footer.astro";
+import Header from "@/components/layout/Header.astro";
+import SkipLink from "@/components/ui/SkipLink.astro";
+import { config } from "@/config";
+import { getBlogPageData } from "@/utils/blog";
+import { serializeJsonLd } from "@/utils/serialize-json-ld";
+import {
+  buildBlogCollection,
+  buildBreadcrumbList,
+} from "@/utils/structured-data";
+
+const { posts, allTags } = await getBlogPageData();
+const title = `Blog - ${config.siteTitle}`;
+const collectionUrl = `${config.siteUrl}/blog`;
+const description =
+  "Retrouvez mes articles et billets de recherche sur le droit, la justice prédictive, le développement logiciel, l'intelligence artificielle et la data science.";
+---
+
+<!doctype html>
+<html lang="fr" dir="ltr" class="bg-background">
+  <head>
+    <BaseHead title={title} description={description} />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={serializeJsonLd({
+        "@context": "https://schema.org",
+        ...buildBreadcrumbList([
+          { name: "Accueil", url: config.siteUrl },
+          { name: "Blog", url: `${config.siteUrl}/blog` },
+        ]),
+      })}
+    />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={serializeJsonLd(
+        buildBlogCollection(
+          config.siteUrl,
+          collectionUrl,
+          title,
+          description,
+          posts,
+        ),
+      )}
+    />
+    <slot name="head" />
+  </head>
+  <body class="bg-background">
+    <SkipLink href="#main" />
+    <Header />
+    <main id="main" class="min-h-[70vh] pt-32 pb-24">
+      <BlogPostGrid
+        posts={posts}
+        pageTitle="Articles"
+        activeTag={null}
+        allTags={allTags}
+        headingLevel={1}
+      />
+    </main>
+    <Footer />
+    <slot name="scripts" />
+  </body>
+</html>

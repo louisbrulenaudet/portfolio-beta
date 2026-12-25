@@ -1,0 +1,175 @@
+---
+import { CONTACT_MESSAGE_MAX_LENGTH } from "@repo/dtos-common/api";
+import { getSubjectLabel, Subject } from "@repo/enums-common";
+import { TURNSTILE_SITE_KEY } from "@/constants/contact";
+import {
+  FORM_INPUT_CLASS,
+  FORM_LEGAL_LINK_CLASS,
+  FORM_SELECT_CLASS,
+  FORM_SUBMIT_CLASS,
+  FORM_TEXTAREA_CLASS,
+} from "@/constants/form-ui";
+
+const subjectOptions = Object.values(Subject).map((value) => ({
+  value,
+  label: getSubjectLabel(value),
+}));
+
+interface Props {
+  formId?: string;
+}
+
+const { formId = "contact-form" } = Astro.props;
+---
+
+<form
+  method="post"
+  id={formId}
+  class="mt-12 flex flex-col gap-6 border-t border-dashed border-quaternary pt-10 md:gap-5"
+  novalidate
+>
+  <p class="text-sm text-foreground-secondary">
+    Les champs marqués d’un astérisque (*) sont obligatoires.
+  </p>
+  <div class="flex flex-col gap-2">
+    <label
+      for={`${formId}-subject`}
+      class="text-sm font-medium text-foreground"
+    >
+      Sujet{" "}
+      <span class="text-error" aria-hidden="true">
+        *
+      </span>
+    </label>
+    <select
+      id={`${formId}-subject`}
+      name="subject"
+      aria-describedby={`${formId}-subject-error`}
+      required
+      aria-required="true"
+      class={FORM_SELECT_CLASS}
+    >
+      <option value="">Sélectionner...</option>
+      {subjectOptions.map((opt) => (
+        <option value={opt.value}>{opt.label}</option>
+      ))}
+    </select>
+    <p hidden id={`${formId}-subject-error`} class="text-sm text-error">
+      Choisissez un sujet.
+    </p>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label for={`${formId}-email`} class="text-sm font-medium text-foreground">
+      Adresse e-mail{" "}
+      <span class="text-error" aria-hidden="true">
+        *
+      </span>
+    </label>
+    <input
+      type="email"
+      id={`${formId}-email`}
+      name="email"
+      autocomplete="email"
+      aria-describedby={`${formId}-email-error`}
+      placeholder="vous@exemple.fr"
+      required
+      aria-required="true"
+      class={FORM_INPUT_CLASS}
+    />
+    <p hidden id={`${formId}-email-error`} class="text-sm text-error">
+      Saisissez une adresse e-mail valide.
+    </p>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label
+      for={`${formId}-message`}
+      class="text-sm font-medium text-foreground"
+    >
+      Message ({CONTACT_MESSAGE_MAX_LENGTH.toLocaleString("fr-FR")} caractères
+      maximum)
+    </label>
+    <textarea
+      id={`${formId}-message`}
+      name="message"
+      aria-describedby={`${formId}-message-error`}
+      maxlength={CONTACT_MESSAGE_MAX_LENGTH}
+      placeholder="Message"
+      rows="6"
+      class={FORM_TEXTAREA_CLASS}
+    ></textarea>
+    <p hidden id={`${formId}-message-error`} class="text-sm text-error">
+      Raccourcissez votre message.
+    </p>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <div class="flex items-center justify-start">
+      <div
+        class="cf-turnstile w-full"
+        data-sitekey={TURNSTILE_SITE_KEY}
+        data-theme="auto"
+        data-size="flexible"
+        data-refresh-expired="manual"
+        data-retry="never"
+        data-callback="onTurnstileSuccess"
+        data-error-callback="onTurnstileError"
+        data-expired-callback="onTurnstileExpired"
+      ></div>
+    </div>
+  </div>
+
+  <div class="mt-2">
+    <p class="text-xs leading-relaxed text-foreground-secondary">
+      En poursuivant votre démarche de contact, vous acceptez les{" "}
+      <a
+        href="/legal/cgu"
+        target="_blank"
+        rel="noopener"
+        class={FORM_LEGAL_LINK_CLASS}
+      >
+        Conditions générales
+      </a>{" "}
+      ainsi que la{" "}
+      <a
+        href="/legal/cookies"
+        target="_blank"
+        rel="noopener"
+        class={FORM_LEGAL_LINK_CLASS}
+      >
+        Politique d'utilisation des données et les technologies
+      </a>{" "}
+      mises en place pour l'amélioration de l'expérience.
+    </p>
+  </div>
+
+  <div
+    id={`${formId}-error`}
+    hidden
+    class="rounded-lg border border-error/20 bg-error/10 px-4 py-3 text-sm leading-relaxed text-error"
+    role="alert"
+    aria-live="assertive"
+  ></div>
+  <div
+    id={`${formId}-success`}
+    hidden
+    class="rounded-lg border border-success/20 bg-success/10 px-4 py-3 text-sm leading-relaxed text-success"
+    role="status"
+  ></div>
+
+  <p id={`${formId}-verification`} role="status" class="text-sm"></p>
+  <button hidden type="button" id={`${formId}-retry`} class="underline">
+    Relancer la vérification
+  </button>
+  <button disabled type="submit" class={FORM_SUBMIT_CLASS}>
+    Envoyer →
+  </button>
+  <noscript>
+    Pour envoyer un message sans JavaScript, écrivez à{" "}
+    <a href="mailto:contact@louisbrulenaudet.com">
+      contact@louisbrulenaudet.com
+    </a>
+    .
+  </noscript>
+</form>

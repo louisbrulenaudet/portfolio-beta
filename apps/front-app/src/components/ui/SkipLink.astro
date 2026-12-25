@@ -1,0 +1,11 @@
+---
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<a lang="fr" href={href} class="skip-link" aria-label="Aller au contenu">
+  Aller au contenu
+</a>

@@ -1,0 +1,131 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { Picture } from "astro:assets";
+import Arrow from "@/components/ui/Arrow.astro";
+import { getBlogPostUrl } from "@/utils/blog";
+import { formatDate } from "@/utils/date";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  eager?: boolean;
+  headingLevel: 2 | 3;
+}
+
+const { post, eager = false, headingLevel } = Astro.props;
+const Heading = headingLevel === 2 ? "h2" : "h3";
+
+const { pubDate, bannerImage } = post.data;
+
+const category = post.data.tags?.[0] ?? "Article";
+---
+
+<article>
+  <a href={getBlogPostUrl(post.id)} hreflang={post.data.lang} class="entry">
+    <div>
+      <p class="meta flex flex-wrap gap-x-4 text-sm text-foreground-secondary">
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+        <span>{category}</span>
+        <span lang={post.data.lang}>
+          {post.data.lang === "en" ? "English" : "Français"}
+        </span>
+      </p>
+      <Heading lang={post.data.lang}>
+        {post.data.title.replaceAll(" :", " :")}
+      </Heading>
+    </div>
+    {bannerImage && (
+      <div
+        class="visual"
+        data-nosnippet="true"
+        style={`view-transition-name:illustration-${post.id}`}
+      >
+        <Picture
+          src={bannerImage}
+          alt=""
+          draggable="false"
+          fit="cover"
+          width={800}
+          height={450}
+          widths={[400, 800, 1200]}
+          sizes="(min-width: 768px) 32vw, 90vw"
+          formats={["avif"]}
+          fallbackFormat="webp"
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+        />
+      </div>
+    )}
+    <Arrow />
+  </a>
+</article>
+
+<style>
+  .entry {
+    display: grid;
+    grid-template-columns: 1fr 30% auto;
+    align-items: center;
+    gap: clamp(1rem, 5vw, 5rem);
+    padding: clamp(1.75rem, 4vw, 3.8rem) 0;
+    border-top: 1px solid var(--line);
+  }
+  .entry:focus-visible {
+    color: var(--accent);
+  }
+  h2,
+  h3 {
+    margin-top: 1.2rem;
+    font: 570 clamp(1.9rem, 3.5vw, 3.4rem)/1.07 var(--font-sans);
+    letter-spacing: -0.045em;
+    text-wrap: pretty;
+  }
+  .visual {
+    overflow: hidden;
+    aspect-ratio: 16/9;
+    border-radius: 1rem;
+  }
+  .visual :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  .entry :global(.arrow) {
+    width: 2rem;
+    height: 2rem;
+  }
+  @media (max-width: 48rem) {
+    .entry {
+      grid-template-columns: 1fr auto;
+    }
+    .visual {
+      grid-row: 1;
+      grid-column: span 2;
+    }
+    h2,
+    h3 {
+      margin-top: 0.65rem;
+    }
+    .entry :global(.arrow) {
+      width: 1.4rem;
+      height: 1.4rem;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .entry:hover {
+      color: var(--accent);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .visual :global(img) {
+        transition: transform 0.75s var(--ease-ui-out);
+      }
+      .entry:hover .visual :global(img) {
+        transform: scale(1.085);
+      }
+      h2,
+      h3 {
+        transition: transform 0.55s var(--ease-ui-out);
+      }
+      .entry:hover :is(h2, h3) {
+        transform: translateX(0.15em);
+      }
+    }
+  }
+</style>

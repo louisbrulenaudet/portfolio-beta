@@ -1,6 +1,7 @@
 import type { AppEnvironment } from "@repo/enums-common";
 import type { ConfigContext, WorkerConfig } from "cf/config";
 import { bindings, defineConfig } from "cf/config";
+import * as entrypoint from "./src/worker/index.ts" with { type: "cf-worker" };
 
 type Observability = NonNullable<WorkerConfig["observability"]>;
 
@@ -69,9 +70,15 @@ export default defineConfig({
       name: deployment.name,
       compatibilityDate: "2026-09-23",
       previewUrls: deployment.previewUrls,
-      assets: { notFoundHandling: "single-page-application" },
+      entrypoint,
+      assets: {
+        notFoundHandling: "404-page",
+        htmlHandling: "drop-trailing-slash",
+        runWorkerFirst: ["/blog/*", "/contact", "/report"],
+      },
       observability: deployment.observability,
       env: {
+        ASSETS: bindings.assets(),
         ENVIRONMENT: bindings.text(deployment.environment),
       },
     };

@@ -1,14 +1,32 @@
 approval_policy = "on-request"
 approvals_reviewer = "auto_review"
 default_permissions = "monorepo"
-model_reasoning_effort = "high"
 web_search = "indexed"
 
+[features]
+network_proxy = true
+
 [agents]
-max_concurrent_threads_per_session = 2
+max_concurrent_threads_per_session = 3
 
 [permissions.monorepo]
 extends = ":workspace"
+
+[permissions.monorepo.network]
+enabled = true
+allow_local_binding = true
+allow_upstream_proxy = false
+
+[permissions.monorepo.network.domains]
+"registry.npmjs.org" = "allow"
+"cdn.playwright.dev" = "allow"
+"playwright.download.prss.microsoft.com" = "allow"
+"localhost" = "allow"
+"127.0.0.1" = "allow"
+"::1" = "allow"
+
+[permissions.monorepo.filesystem]
+glob_scan_max_depth = 2048
 
 [permissions.monorepo.filesystem.":workspace_roots"]
 "**/.env" = "deny"
@@ -25,6 +43,20 @@ extends = ":workspace"
 "**/credentials.json" = "deny"
 "**/secrets.json" = "deny"
 
+[permissions.audit]
+description = "Inspect the repository with read-only shell access."
+extends = "monorepo"
+
+[permissions.audit.filesystem]
+":tmpdir" = "read"
+":slash_tmp" = "read"
+
+[permissions.audit.filesystem.":workspace_roots"]
+"." = "read"
+
+[permissions.audit.network]
+enabled = false
+
 [shell_environment_policy]
 ignore_default_excludes = false
 
@@ -37,9 +69,12 @@ SKIP_ENV_FILES = "1"
 NO_UPDATE_NOTIFIER = "1"
 TURBO_TELEMETRY_DISABLED = "1"
 TURBO_UI = "false"
+TURBO_CACHE_DIR = ".turbo/cache"
+NODE_COMPILE_CACHE = ".cache/node-compile"
 WRANGLER_SEND_METRICS = "false"
-REACT_DOCTOR_NO_TELEMETRY = "1"
+ASTRO_TELEMETRY_DISABLED = "1"
 NODE_USE_ENV_PROXY = "1"
+PLAYWRIGHT_BROWSERS_PATH = ".cache/ms-playwright"
 GIT_CONFIG_COUNT = "1"
 GIT_CONFIG_KEY_0 = "core.fsmonitor"
 GIT_CONFIG_VALUE_0 = "false"
@@ -47,3 +82,9 @@ GIT_CONFIG_VALUE_0 = "false"
 [mcp_servers.cloudflare-docs]
 url = "https://docs.mcp.cloudflare.com/mcp"
 enabled_tools = ["search_cloudflare_documentation"]
+
+[mcp_servers.astro-docs]
+url = "https://mcp.docs.astro.build/mcp"
+
+[mcp_servers.openaiDeveloperDocs]
+url = "https://developers.openai.com/mcp"

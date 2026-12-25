@@ -5,21 +5,13 @@
 
 set -euf # -f: never glob-expand untrusted command text
 
-cursor_deny_json() {
-  [ -n "${CURSOR_PROJECT_DIR:-}" ] || return 0
-  cj=$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\n')
-  printf '{"permission":"deny","user_message":"%s","agent_message":"%s"}\n' "$cj" "$cj"
-}
-
 emit_allow() {
   trap - EXIT INT TERM HUP
-  [ -n "${CURSOR_PROJECT_DIR:-}" ] && printf '%s\n' '{"permission":"allow"}'
   exit 0
 }
 
 emit_deny() {
   trap - EXIT INT TERM HUP
-  cursor_deny_json "$1"
   printf '%s\n' "$1" >&2
   exit 2
 }
@@ -27,7 +19,6 @@ emit_deny() {
 emit_fault() {
   trap - EXIT INT TERM HUP
   printf 'guard fault in %s: %s\n' "${0##*/}" "$1" >&2
-  cursor_deny_json "guard fault: $1" 2>/dev/null || true
   exit 2
 }
 
@@ -36,7 +27,7 @@ trap 'emit_fault "unexpected error"' EXIT INT TERM HUP
 INPUT=$(cat 2>/dev/null || true)
 [ -n "$INPUT" ] || emit_allow
 command -v jq >/dev/null 2>&1 || emit_fault "jq is required to parse the hook payload; install jq"
-ROOT="${CURSOR_PROJECT_DIR:-${CLAUDE_PROJECT_DIR:-.}}"
+ROOT="${CODEX_PROJECT_DIR:-.}"
 
 # field <jq path>: the payload value, or an empty string.
 field() {

@@ -18,7 +18,7 @@ export const ExampleSchema = z.object({
 export type Example = z.infer<typeof ExampleSchema>;
 ```
 
-Parse responses at the boundary in the SPA:
+Parse responses at the boundary in the frontend:
 
 ```typescript
 import { HealthResponseSchema } from "@repo/dtos-common/api";
@@ -29,6 +29,6 @@ if (!parsed.success) {
 }
 ```
 
-`worker-api` validates route inputs with `zValidator` against the same schemas; [`src/routes/echo.ts`](../../apps/worker-api/src/routes/echo.ts) is the worked example.
+`worker-api` validates route inputs with `validator` against the same schemas; [`src/routes/email.ts`](../../apps/worker-api/src/routes/email.ts) is the worked example.
 
 Agent and contributor detail: [AGENTS.md](AGENTS.md).

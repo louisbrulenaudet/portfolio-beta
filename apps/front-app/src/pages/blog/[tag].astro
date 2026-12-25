@@ -1,0 +1,88 @@
+---
+import type { BlogTag } from "@/enums/blog-tag";
+import BlogPostGrid from "@/components/blog/BlogPostGrid.astro";
+import BaseHead from "@/components/layout/BaseHead.astro";
+import Footer from "@/components/layout/Footer.astro";
+import Header from "@/components/layout/Header.astro";
+import SkipLink from "@/components/ui/SkipLink.astro";
+import { config } from "@/config";
+import { BLOG_TAG_DESCRIPTIONS } from "@/constants/blog-tag-meta";
+import { getBlogPageData, getTagUrl, slugifyTag } from "@/utils/blog";
+import { serializeJsonLd } from "@/utils/serialize-json-ld";
+import {
+  buildBlogCollection,
+  buildBreadcrumbList,
+} from "@/utils/structured-data";
+
+export async function getStaticPaths() {
+  const { posts, allTags } = await getBlogPageData();
+  return allTags.map((tag) => ({
+    params: { tag: slugifyTag(tag) },
+    props: {
+      tagName: tag,
+      allTags,
+      posts: posts.filter((post) => post.data.tags?.includes(tag)),
+    },
+  }));
+}
+
+type Props = Awaited<ReturnType<typeof getBlogPageData>> & { tagName: BlogTag };
+
+const { tagName, allTags, posts } = Astro.props;
+const pageTitle = `${tagName} - ${config.siteTitle}`;
+const collectionUrl = new URL(getTagUrl(tagName), config.siteUrl).href;
+const description = BLOG_TAG_DESCRIPTIONS[tagName];
+---
+
+<!doctype html>
+<html lang="fr" dir="ltr" class="bg-background">
+  <head>
+    <BaseHead title={pageTitle} description={description} />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={serializeJsonLd({
+        "@context": "https://schema.org",
+        ...buildBreadcrumbList([
+          { name: "Accueil", url: config.siteUrl },
+          { name: "Blog", url: `${config.siteUrl}/blog` },
+          {
+            name: tagName,
+            url: `${config.siteUrl}${getTagUrl(tagName)}`,
+          },
+        ]),
+      })}
+    />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={serializeJsonLd(
+        buildBlogCollection(
+          config.siteUrl,
+          collectionUrl,
+          tagName,
+          description,
+          posts,
+        ),
+      )}
+    />
+    <slot name="head" />
+  </head>
+  <body class="bg-background">
+    <SkipLink href="#main" />
+    <Header />
+    <main id="main" class="min-h-[70vh] pt-32 pb-24">
+      <BlogPostGrid
+        posts={posts}
+        allTags={allTags}
+        pageTitle={tagName}
+        description={description}
+        activeTag={tagName}
+        emptyMessage="Aucun article trouvé pour ce tag."
+        headingLevel={1}
+      />
+    </main>
+    <Footer />
+    <slot name="scripts" />
+  </body>
+</html>

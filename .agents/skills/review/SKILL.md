@@ -13,7 +13,7 @@ One domain or ten, the process is the same: one reviewer per domain, in parallel
 
 ## Registry
 
-Each `domains/<id>.md` is one domain. Its frontmatter is the registry - `id`, `summary`, `model`, optional `applies_when` - and its body is what the reviewer follows: `## Ground truth`, `## Scope`, `## Probe`, `## Axes`, `## Critical when`, `## Overlaps`, `## Accepted`, optional `## Extra output`. The contract every reviewer follows is [reviewer.md](reviewer.md).
+Each `domains/<id>.md` is one domain. Its frontmatter is the registry - `id`, `summary`, optional `applies_when` - and its body is what the reviewer follows: `## Ground truth`, `## Scope`, `## Probe`, `## Axes`, `## Critical when`, `## Overlaps`, `## Accepted`, optional `## Extra output`. The contract every reviewer follows is [reviewer.md](reviewer.md).
 
 **Adding a domain** = adding one `domains/<id>.md` with that frontmatter and those sections. Nothing else lists domains.
 
@@ -41,11 +41,11 @@ A domain whose `applies_when` does not hold is skipped **only when selected by `
 ## Run shape
 
 1. **Select** - resolve the selector; evaluate `applies_when` for `all`.
-2. **Review** - launch one `reviewer` subagent per selected domain, **all in a single message** so they run in parallel, each with the `model` from its frontmatter. Each prompt contains: the path `.agents/skills/review/reviewer.md`, the path of its domain file, the focus (or "none: the domain's default scope"), and the other selected domain ids. A single domain still gets its own subagent: its reads stay out of the main context, and the author is not the verifier.
+2. **Review** - launch one `reviewer` subagent per selected domain, within the session's configured concurrency limit. Each prompt contains: the path `.agents/skills/review/reviewer.md`, the path of its domain file, the focus (or "none: the domain's default scope"), and the other selected domain ids. A single domain still gets its own subagent: its reads stay out of the main context, and the author is not the verifier.
 3. **Verify** - in the main thread, per [Verification](#verification).
 4. **Report** - one reply, per [Output](#output).
 
-Without the `reviewer` agent or parallel subagents (e.g. Cursor), run the same contract for each domain in turn, then verify and report exactly the same way.
+Without the `reviewer` agent or parallel subagents, run the same contract for each domain in turn, then verify and report exactly the same way.
 
 ## Verification
 

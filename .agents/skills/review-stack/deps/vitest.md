@@ -2,8 +2,8 @@
 id: vitest
 summary: node/workers presets, pools, testing split, reporters
 families: [workers]
-packages: [vitest, @cloudflare/vitest-plugin, @vitest/ui, happy-dom, @testing-library/react, @testing-library/dom, @testing-library/jest-dom, @testing-library/user-event]
-paths: [packages/vitest-config/**, apps/*/vitest.config.*, .claude/rules/quality/testing.md, .claude/rules/tests/**]
+packages: [vitest, @cloudflare/vitest-plugin]
+paths: [packages/vitest-config/**, apps/*/vitest.config.*, .codex/instructions/quality/testing.md, .codex/instructions/tests/**]
 ---
 
 # Vitest
@@ -35,7 +35,7 @@ Read both preset entries and every per-app config; sample one Node and one Worke
 - **Workers testing split**: single-Worker tests in workerd via the pool, which reads `cloudflare.config.ts` in mode `test` (`config: true`) with fake secrets as text bindings there, never in `miniflare.bindings`; multi-Worker integration reserved for Wrangler `createTestHarness()` from a Node suite.
 - **Reporter & CI**: agent-aware reporter detection preserved; GitHub job summaries intact; watch vs run wiring correct.
 - **Version currency**: options still valid; options set to their default removed; new stable options worth adopting.
-- **Agent loop**: per-app filter documented; failure output parseable; DOM/RTL depth delegated to skill `front-vitest`.
+- **Agent loop**: per-app filter documented; failure output parseable; frontend test conventions delegated to skill `front-vitest`.
 
 ## Critical when
 
@@ -47,4 +47,4 @@ Test value and pruning are out of scope (`/review tests`); Workers runtime confi
 
 ## Accepted
 
-- Factory rationale in [packages/vitest-config/AGENTS.md](../../../../packages/vitest-config/AGENTS.md); app-side toolchain rules in [.claude/rules/quality/testing.md](../../../../.claude/rules/quality/testing.md).
+- Factory rationale in [packages/vitest-config/AGENTS.md](../../../../packages/vitest-config/AGENTS.md); app-side toolchain rules in [.codex/instructions/quality/testing.md](../../../../.codex/instructions/quality/testing.md).

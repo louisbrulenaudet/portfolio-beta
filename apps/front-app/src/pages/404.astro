@@ -1,0 +1,39 @@
+---
+import BaseHead from "@/components/layout/BaseHead.astro";
+import Footer from "@/components/layout/Footer.astro";
+import Header from "@/components/layout/Header.astro";
+import SkipLink from "@/components/ui/SkipLink.astro";
+import { formatPageTitle } from "@/utils/title";
+---
+
+<!doctype html>
+<html lang="fr" dir="ltr" class="bg-background">
+  <head>
+    <BaseHead
+      title={formatPageTitle("Page introuvable")}
+      description="La ressource demandée est introuvable ou n'existe plus à l'adresse indiquée."
+      noIndex={true}
+    />
+    <slot name="head" />
+  </head>
+  <body class="flex flex-col bg-background">
+    <SkipLink href="#main" />
+    <Header />
+    <main
+      id="main"
+      class="mx-auto flex min-h-screen w-full max-w-7xl flex-1 flex-col justify-center bg-background px-4 sm:px-6 lg:px-8"
+    >
+      <div class="mx-auto w-full max-w-[600px] text-left">
+        <h1 class="mb-6 text-foreground">Page introuvable</h1>
+        <p class="mb-8 text-lg text-foreground">
+          La page que vous recherchez n'existe pas ou a été déplacée.
+        </p>
+        <a href="/" class="text-link">
+          Retour à l'accueil
+        </a>
+      </div>
+    </main>
+    <Footer />
+    <slot name="scripts" />
+  </body>
+</html>

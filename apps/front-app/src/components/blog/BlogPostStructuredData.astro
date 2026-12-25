@@ -1,0 +1,123 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getImage } from "astro:assets";
+import { getTagUrl } from "@/utils/blog";
+import { serializeJsonLd } from "@/utils/serialize-json-ld";
+import {
+  buildAuthorPersonRef,
+  buildBlogPostingItemList,
+  buildBreadcrumbList,
+} from "@/utils/structured-data";
+
+interface Props {
+  siteUrl: string;
+  postUrl: string;
+  post: CollectionEntry<"blog">;
+  minutes: number | undefined;
+  relatedTitle: string;
+  otherPosts: CollectionEntry<"blog">[];
+}
+
+const { siteUrl, postUrl, post, minutes, otherPosts, relatedTitle } =
+  Astro.props;
+const {
+  title,
+  lang,
+  description,
+  pubDate,
+  updatedDate,
+  author,
+  tags,
+  keywords,
+  wordCount,
+  bannerImage,
+} = post.data;
+const image =
+  bannerImage &&
+  (await Promise.all(
+    [16 / 9, 4 / 3, 1].map(async (ratio) => {
+      const width = Math.min(
+        1200,
+        bannerImage.width,
+        Math.floor(bannerImage.height * ratio),
+      );
+      const height = Math.round(width / ratio);
+      const preview = await getImage({
+        src: bannerImage,
+        width,
+        height,
+        fit: "cover",
+        format: "webp",
+      });
+      return {
+        "@type": "ImageObject",
+        url: new URL(preview.src, siteUrl).href,
+        width,
+        height,
+      };
+    }),
+  ));
+---
+
+<script
+  is:inline
+  type="application/ld+json"
+  set:html={serializeJsonLd({
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `${postUrl}#article`,
+    url: postUrl,
+    headline: title,
+    description: description,
+    image,
+    datePublished: pubDate.toISOString(),
+    dateModified: updatedDate?.toISOString(),
+    author: buildAuthorPersonRef(siteUrl, author),
+    publisher: buildAuthorPersonRef(siteUrl, author),
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${postUrl}#webpage`,
+      url: postUrl,
+      inLanguage: lang,
+      mainEntity: { "@id": `${postUrl}#article` },
+    },
+    isPartOf: { "@id": `${siteUrl}/blog#blog` },
+    ...(tags &&
+      tags.length > 0 && {
+        about: tags.map((tag: string) => ({
+          "@type": "Thing" as const,
+          name: tag,
+          url: new URL(getTagUrl(tag), siteUrl).href,
+        })),
+      }),
+    ...(tags?.[0] && { articleSection: tags[0] }),
+    keywords: [...(tags ?? []), ...(keywords ?? [])].join(", ") || undefined,
+    ...(wordCount && { wordCount }),
+    timeRequired: minutes ? `PT${minutes}M` : undefined,
+    isAccessibleForFree: true,
+    inLanguage: lang,
+  })}
+/>
+
+<script
+  is:inline
+  type="application/ld+json"
+  set:html={serializeJsonLd({
+    "@context": "https://schema.org",
+    ...buildBreadcrumbList([
+      { name: lang === "en" ? "Home" : "Accueil", url: siteUrl },
+      { name: "Blog", url: `${siteUrl}/blog` },
+      { name: title, url: postUrl },
+    ]),
+  })}
+/>
+
+{otherPosts.length > 0 && (
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={serializeJsonLd(
+      buildBlogPostingItemList(siteUrl, otherPosts, relatedTitle),
+    )}
+  />
+)}

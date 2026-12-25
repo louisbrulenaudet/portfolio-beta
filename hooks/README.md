@@ -1,55 +1,8 @@
-# Agent Hooks
+# Codex hooks
 
-Hooks for Codex, Cursor and Claude Code. Depending on the client, they block destructive git commands, secret commits, credential-bearing writes, and hand-edits to generated files, format and lint every edited file, and gate the diff before the agent finishes. They never run on a human `git commit` - that is the Vite+ pre-commit hook described in the [root README](../README.md).
+[Project hooks](../.codex/hooks.json) load scoped instructions, guard Git operations and patches, and check changes at the end of a turn. Human commits use the Vite+ pre-commit hook described in the [root README](../README.md).
 
-## Layout
-
-```
-hooks/
-├── codex/                         # Codex event handling, rule selection and patch checks
-├── lib/
-│   ├── guard.sh                   # Shared guard prelude: payload, verdicts, fail-closed trap (sourced)
-│   └── parse-command.sh           # Quote-aware command parser (sourced)
-├── git/
-│   ├── guard-destructive-git.sh   # Block reset --hard, push --force, etc.
-│   └── guard-secret-commit.sh     # Block staging or committing secret files
-├── security/
-│   ├── guard-generated-files.sh   # Block hand-edits to generated artifacts
-│   └── guard-secret-content.sh    # Block writes whose content holds a credential
-├── quality/
-│   ├── check-changed.sh           # oxfmt (non-blocking), then oxlint (exit 2 on errors), per edited file
-│   └── stop-gate.sh               # Fast gate on the diff before the agent finishes
-├── session/session-context.sh     # Session-start warnings (missing install, busy ports)
-├── logging/instructions-loaded.sh # Debug log of the instruction files Claude Code loads
-├── tests/run.sh                   # Regression suite behind pnpm hooks:test
-└── logs/                          # Debug output (git-ignored, size-capped)
-```
-
-## Wiring
-
-The scripts are shared; each tool wires them in its own config, with paths relative to the repo root: [`.cursor/hooks.json`](../.cursor/hooks.json) for Cursor and [`.claude/settings.json`](../.claude/settings.json) for Claude Code, and [`.codex/hooks.json`](../.codex/hooks.json) for Codex. A hook blocks by exiting 2, and the guards fail closed - a guard that cannot evaluate a command denies it. `jq` is required.
-
-## Testing
-
-```bash
-pnpm hooks:test
-```
-
-The root TypeScript project checks the Node hooks and Vite configuration first. Then `tests/run.sh` runs `sh -n` on every script, then a table of payloads against each guard, checking the exit code and the output each tool expects. It also runs inside `pnpm run check`, `pnpm run ci`, and GitHub CI. To probe one guard by hand:
-
-```bash
-echo '{"tool_input":{"command":"git push --force"}}' | sh hooks/git/guard-destructive-git.sh; echo "exit=$?"
-```
-
-## Debugging
-
-```bash
-tail -f hooks/logs/instructions-loaded.log   # Which instruction files Claude Code loaded, and why
-```
-
-Cursor also shows hook output under **Customize → Hooks**, and the last stop-gate run is logged to `$TMPDIR/claude-stop-gate-<session>.log`.
-
-Agent and contributor detail, including how to add a hook: [AGENTS.md](AGENTS.md).
+Run `pnpm hooks:test` after changes. See [AGENTS.md](AGENTS.md) for the implementation and test conventions.
 
 ## Local Codex
 
@@ -57,7 +10,7 @@ These settings target local Codex on macOS and Linux. Checked against Codex CLI 
 
 ### Activate and verify
 
-1. Use Node 26, the pinned pnpm and `jq`. In each new worktree run `pnpm install --frozen-lockfile --prefer-offline` before Turbo. Use the same command as the desktop [local environment setup script](https://learn.chatgpt.com/docs/environments/local-environment). Keep credentials out of `.worktreeinclude`.
+1. Use Node 26, the pinned pnpm and `jq`. Select the [local environment](../.codex/environments/environment.toml) in Codex desktop for worktree setup. For manual worktrees run `pnpm install --frozen-lockfile --prefer-offline` before Turbo. Keep each checkout’s credentials separate.
 2. Open the repository as a trusted project. Review the commands and the scripts behind them in `/hooks` or **Settings → Hooks**. Approve only the definitions you reviewed. Repeat after definition changes. Linked worktrees can take hook definitions from the main checkout. If the count is zero, check that checkout's `.codex/hooks.json` first.
 3. Start a fresh session. Ask Codex to read `apps/worker-api/src/routes/health.ts` and identify applicable instructions. Run `/compact` and check the active guide again. Use `pnpm hooks:test` to test injection without trusting hooks.
 
@@ -75,6 +28,16 @@ Shell matching is best effort. Computed paths, arbitrary programs, direct app ac
 
 ### Everyday workflow
 
-For substantial work give the goal, relevant files, constraints and acceptance checks. Use Plan mode for ambiguous or cross-package changes. Use [skills and focused instructions](https://learn.chatgpt.com/guides/best-practices) for repeatable workflows. Reserve the two [subagent slots](https://learn.chatgpt.com/docs/agent-configuration/subagents) for independent research or review. Each consumes tokens and inherits the parent's permissions. The primary agent edits and verifies the diff.
+Keep the primary model and reasoning effort in personal settings. Role files select their own models. Start a new thread for independent tasks. Use `/compact` when continuing a long task, and keep only relevant tool results. Check `/status` and compare usage per completed task, including follow-up corrections.
+
+Start a fresh Codex session at the portfolio root after permission changes. The `monorepo` profile enables local services, the npm registry and Playwright downloads through the network proxy. Run `pnpm --filter=front-app exec playwright install --only-shell chromium` from the root to populate the workspace browser cache, then run `pnpm run ci:agent`. Host restrictions can still block local listeners or Chromium.
+
+For a read-only shell review select the `audit` permission profile in the parent session. It inherits the repository's file exclusions and removes workspace and temporary write grants. The shell sandbox does not control remote connectors or trusted hooks. Review their permissions separately.
+
+Linux snapshots matching deny rules at process startup. The 2,048-level bound covers even single-character directories within a 4,096-byte path. Restart long-running processes after creating sensitive files. Keep secrets outside the checkout whenever possible.
+
+The [command rules](../.codex/rules/monorepo.rules) match literal prefixes. Update workspace paths and selectors when adding apps or packages. Validate decisions with `codex execpolicy check -r .codex/rules/monorepo.rules -- pnpm --filter=front-app run deploy`. Use the app's `deploy:check` script for local dry runs. A direct `cf deploy` prefix is forbidden even with trailing flags.
+
+For substantial work give the goal, relevant files, constraints and acceptance checks. Use Plan mode for ambiguous or cross-package changes. Use [skills and focused instructions](https://learn.chatgpt.com/guides/best-practices) for repeatable workflows. Reserve [subagent slots](https://learn.chatgpt.com/docs/agent-configuration/subagents) for independent research or review. Each consumes tokens and inherits the parent's permissions. The primary agent edits and verifies the diff.
 
 The stop check compares the tree with the prompt baseline and the last checked state. It skips Plan mode, unresolved conflicts and repeat attempts. A failure requests one follow-up. Run the full delivery gate in `AGENTS.md` before reporting completion.

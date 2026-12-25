@@ -22,7 +22,7 @@ Changesets v3 plus `changesets/action` v2: the app version group, the changelog 
 - [.changeset/config.json](../../../../.changeset/config.json) and the pending `.changeset/*.md`
 - [release.yml](../../../../.github/workflows/release.yml), [changeset-pr-status.yml](../../../../.github/workflows/changeset-pr-status.yml), [dependabot-changesets.yml](../../../../.github/workflows/dependabot-changesets.yml), and the `Changesets` step of [ci.yml](../../../../.github/workflows/ci.yml)
 - [changesets/check.mjs](../../../../.github/actions/changesets/check.mjs), [changesets/lib.mjs](../../../../.github/actions/changesets/lib.mjs), [changesets/comment.mjs](../../../../.github/actions/changesets/comment.mjs), [changesets/dependabot.mjs](../../../../.github/actions/changesets/dependabot.mjs)
-- Rules `ops/changesets` and `ops/release` ↔ `.cursor` twins; skill `changeset`; [.changeset/README.md](../../../../.changeset/README.md)
+- Rules `ops/changesets` and `ops/release`; skill `changeset`; [.changeset/README.md](../../../../.changeset/README.md)
 
 ## Probe
 

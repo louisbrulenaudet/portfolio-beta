@@ -5,7 +5,7 @@ description: "USE WHEN: a change under apps/ or packages/ (or an app runtime dep
 
 # Changeset
 
-Writing, bump, and frontmatter rules live in rule `ops/changesets` (`.claude/rules/ops/changesets.md`; Cursor: `.cursor/rules/ops/changesets.mdc`). Read it first if it is not already loaded; this skill is only the procedure.
+Writing, bump, and frontmatter rules live in rule `ops/changesets` (`.codex/instructions/ops/changesets.md`). Read it first if it is not already loaded; this skill is only the procedure.
 
 1. **Scope.** Read the branch diff (`git diff origin/main...HEAD --stat`, plus uncommitted work) and split it into the changes a user or operator of a deployed app would notice. Note which apps each one reaches, including through a bundled `@repo/*` package or a runtime catalog bump.
 2. **Reuse.** `git diff --name-only --diff-filter=AM origin/main -- .changeset/` lists this branch's changesets. If one already covers a change, edit it instead of adding another. If the change fixes something still pending on `main`, edit that pending changeset.

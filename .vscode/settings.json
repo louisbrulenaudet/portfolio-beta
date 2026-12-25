@@ -21,19 +21,7 @@
       "source.organizeImports": "never"
     }
   },
-  "[typescriptreact]": {
-    "editor.defaultFormatter": "oxc.oxc-vscode",
-    "editor.codeActionsOnSave": {
-      "source.organizeImports": "never"
-    }
-  },
   "[javascript]": {
-    "editor.defaultFormatter": "oxc.oxc-vscode",
-    "editor.codeActionsOnSave": {
-      "source.organizeImports": "never"
-    }
-  },
-  "[javascriptreact]": {
     "editor.defaultFormatter": "oxc.oxc-vscode",
     "editor.codeActionsOnSave": {
       "source.organizeImports": "never"
@@ -76,14 +64,13 @@
   "js/ts.inlayHints.functionLikeReturnTypes.enabled": true,
   "js/ts.inlayHints.enumMemberValues.enabled": true,
   "tailwindCSS.experimental.configFile": {
-    "apps/front-app/src/index.css": "apps/front-app/src/**"
+    "apps/front-app/src/styles/global.css": "apps/front-app/src/**"
   },
   "tailwindCSS.includeLanguages": {
     "typescript": "javascript",
-    "typescriptreact": "javascript"
+    "astro": "html"
   },
   "files.associations": {
-    "*.mdc": "markdown",
     "*.css": "tailwindcss",
     ".oxlintrc.json": "jsonc",
     ".oxfmtrc.json": "jsonc",
@@ -92,7 +79,6 @@
   // unpkg is scoped to @changesets/config: the bare domain would trust any npm package.
   "json.schemaDownload.trustedDomains": {
     "https://json.schemastore.org/": true,
-    "https://react.doctor/schema/": true,
     "https://unpkg.com/@changesets/config@": true
   },
   // vite.config.ts is never a Vitest project here; only vitest.config.{ts,mts} are.
@@ -105,7 +91,6 @@
   "files.eol": "\n",
   "files.readonlyInclude": {
     "**/.cloudflare/**": true,
-    "**/routeTree.gen.ts": true,
     "**/route-tree.gen.ts": true,
     "**/*.gen.ts": true,
     "pnpm-lock.yaml": true
@@ -122,7 +107,6 @@
     "**/dist": true,
     "**/build": true,
     "**/.vite": true,
-    "**/.tanstack": true,
     "**/.vitest": true,
     "**/coverage": true,
     "**/test-results": true,
@@ -132,10 +116,6 @@
     "**/*.tsbuildinfo": true,
     "**/.pnpm-store": true,
     "**/.vite-hooks/_": true,
-    "**/.claude/worktrees": true,
-    "**/.claude/logs": true,
-    "**/.claude/agent-memory-local": true,
-    "**/CLAUDE.local.md": true,
     "**/.staging.vars": true
   },
   "files.watcherExclude": {
@@ -147,18 +127,13 @@
     "**/dist/**": true,
     "**/build/**": true,
     "**/.vite/**": true,
-    "**/.tanstack/**": true,
     "**/.vitest/**": true,
     "**/coverage/**": true,
     "**/test-results/**": true,
     "**/.cache/**": true,
-    "**/.pnpm-store/**": true,
-    "**/.claude/worktrees/**": true,
-    "**/.claude/logs/**": true,
-    "**/.claude/memories/**": true
+    "**/.pnpm-store/**": true
   },
   "search.exclude": {
-    "**/.claude/memories": true,
     "pnpm-lock.yaml": true
   },
   "search.useIgnoreFiles": true,

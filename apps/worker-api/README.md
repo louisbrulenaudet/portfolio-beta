@@ -20,9 +20,26 @@ Bindings, the Worker name and observability per mode live in [`cloudflare.config
 ## What ships today
 
 - `GET /api/v1/health` returns the release semver in `version`; the `X-Worker-Version-Id` header carries the opaque Worker version id.
-- `POST /api/v1/echo` is the worked `zValidator` example ([`src/routes/echo.ts`](src/routes/echo.ts)): it validates the JSON body and the `?uppercase=true` query flag, and answers a validation failure with `{ error, requestId, issues }`. It is not mounted in production (404 there), because it reflects caller input on an unauthenticated route with no rate limit.
-- Every response carries `X-Request-Id`, and every error body is `{ error, requestId }`, so a caller can quote the id of a failure and you can find it in the logs.
+- `POST /api/v1/email/send` accepts the [contact request](#contact).
+- Every response carries `X-Request-Id`. Use this identifier to correlate errors with the gateway logs.
 
 Not wired yet: auth or session middleware, service bindings to `worker-*`, and rate limiting (a Workers Rate Limiting binding or WAF rules), which must land before any public write ships.
 
 Agent and contributor detail: [AGENTS.md](AGENTS.md).
+
+## Contact
+
+`POST /api/v1/email/send` accepts `subject`, `email`, optional `message` (up to 5,000 UTF-16 code units) and `cf-turnstile-response`. The gateway validates the shared contract, verifies Turnstile, then sends an escaped HTML message through Resend. It uses the visitor address only for the reply and the message body. It stores no submission locally.
+
+The Turnstile hostname must match the allowed frontend origin. Development also accepts `example.com` from the official test secret. Check the zone rate limit on `POST /api/v1/email/send` before enabling delivery.
+
+Configure four Worker secrets in each active environment. Use the gitignored local `.env` for development.
+
+- `CLOUDFLARE_TURNSTILE_SECRET_KEY` matches the widget.
+- `RESEND_API_KEY` grants email delivery.
+- `CONTACT_EMAIL_FROM` uses a verified sender.
+- `CONTACT_EMAIL_RECIPIENT` selects the destination mailbox.
+
+The production CORS origin is `https://louisbrulenaudet.com`. Test with `pnpm --filter=worker-api exec vitest run tests/routes/email.test.ts`. Tests mock both providers.
+
+Before enabling branch previews, set `PREVIEW.corsOrigins` in `cloudflare.config.ts` to the approved frontend origins or the account-specific pattern `https://*-front-app-production.<account-subdomain>.workers.dev`. Configure separate preview secrets. An empty preview allowlist closes the gateway.

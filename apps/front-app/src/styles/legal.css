@@ -1,0 +1,74 @@
+.legal-body h3 {
+  margin-top: 1.6em;
+  font-weight: 600;
+  font-size: 1.25em;
+  margin-block-start: 1em;
+  margin-block-end: 1em;
+}
+
+@media (min-width: 640px) {
+  .legal-body h3 {
+    font-size: 1.4em;
+  }
+}
+
+.legal-body h4 {
+  margin-top: 1.6em;
+  font-weight: 600;
+  font-size: 1.1em;
+  margin-block-start: 1em;
+  margin-block-end: 1em;
+}
+
+@media (min-width: 640px) {
+  .legal-body h4 {
+    font-size: 1.2em;
+  }
+}
+
+.legal-body p {
+  font-size: 1rem;
+  margin-bottom: 30px;
+  line-height: 1.5em;
+}
+
+@media (min-width: 640px) {
+  .legal-body p {
+    font-size: 1.05rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .legal-body p {
+    font-size: 1.1rem;
+  }
+}
+
+.legal-body a {
+  font-weight: 600;
+}
+
+.legal-body a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
+.legal-body ul {
+  margin-bottom: 30px;
+  list-style-position: inside;
+}
+
+.legal-body li {
+  list-style-type: disc;
+  list-style-position: inside;
+}
+
+.legal-body li p {
+  margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+  .legal-body p,
+  .legal-body ul {
+    margin-bottom: 1.5rem;
+  }
+}

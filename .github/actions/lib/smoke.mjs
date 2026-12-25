@@ -232,16 +232,25 @@ async function ready(t, attempts = READY_ATTEMPTS - 1) {
 async function checkGateway(t, frontends) {
   /** @param {string} origin */
   const preflight = (origin) =>
-    probe(t.base + t.healthPath, {
+    probe(t.base + "/api/v1/email/send", {
       method: "OPTIONS",
-      headers: { origin, "access-control-request-method": "GET" },
+      headers: {
+        origin,
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type",
+      },
     });
   const allowedOrigins = frontends.map((f) => new URL(f.base).origin);
   const [health, missing, foreign, ...allowed] = await Promise.all([
     probe(t.base + t.healthPath),
     probe(`${t.base}/__smoke-not-found__`),
     preflight(FOREIGN_ORIGIN),
-    ...allowedOrigins.map((origin) => preflight(origin)),
+    ...allowedOrigins.map((origin) =>
+      Promise.all([
+        preflight(origin),
+        probe(t.base + t.healthPath, { headers: { origin } }),
+      ]),
+    ),
   ]);
 
   const healthJson = "body" in health ? parseJson(health.body) : undefined;
@@ -275,18 +284,28 @@ async function checkGateway(t, frontends) {
     {
       label: "CORS refuses a foreign origin",
       ok:
-        !("error" in foreign) &&
-        foreignHeader !== FOREIGN_ORIGIN &&
-        foreignHeader !== "*",
+        "status" in foreign && foreign.status === 204 && foreignHeader === null,
       detail: `allow-origin=${foreignHeader}`,
     },
   ];
-  allowed.forEach((response, i) => {
+  allowed.forEach(([response, get], i) => {
     const allowedHeader = header(response, "access-control-allow-origin");
     checks.push({
       label: `CORS allows ${allowedOrigins[i]}`,
-      ok: allowedHeader === allowedOrigins[i],
-      detail: `allow-origin=${allowedHeader}`,
+      ok:
+        "status" in response &&
+        response.status === 204 &&
+        allowedHeader === allowedOrigins[i] &&
+        "status" in get &&
+        get.status === 200 &&
+        header(get, "access-control-allow-origin") === allowedOrigins[i] &&
+        /\bPOST\b/i.test(
+          header(response, "access-control-allow-methods") ?? "",
+        ) &&
+        /\bcontent-type\b/i.test(
+          header(response, "access-control-allow-headers") ?? "",
+        ),
+      detail: `OPTIONS ${describe(response)}, GET ${describe(get)}, allow-origin=${allowedHeader}`,
     });
   });
   if (expectedVersion !== undefined) {
@@ -305,17 +324,89 @@ async function checkGateway(t, frontends) {
  * @returns {Promise<Check[]>}
  */
 async function checkFrontend(t) {
-  const routes = [t.healthPath, "/__smoke-deep-link__"];
+  const routes = [t.healthPath, "/blog", "/contact", "/__smoke-deep-link__"];
   const pages = await Promise.all(routes.map((route) => probe(t.base + route)));
-  return pages.map((page, i) => ({
-    label: `GET ${routes[i]} serves the SPA shell`,
+  /** @type {Check[]} */
+  const checks = pages.map((page, i) => ({
+    label: `GET ${routes[i]} serves the expected portfolio page`,
     ok:
       "status" in page &&
-      page.status === 200 &&
-      page.body.includes('id="root"'),
+      page.status === (routes[i] === "/__smoke-deep-link__" ? 404 : 200) &&
+      page.body.includes("<main") &&
+      (routes[i] !== "/contact" || page.body.includes('id="contact-form"')),
     detail: "error" in page ? page.error : `${page.status} in ${page.ms}ms`,
     hint: hint(t, page),
   }));
+  if (expectedVersion !== undefined) {
+    const contact = pages[2];
+    const sitekey =
+      "body" in contact
+        ? /data-sitekey="([^"]+)"/.exec(contact.body)?.[1]
+        : undefined;
+    checks.push({
+      label: "Contact uses the configured Turnstile widget",
+      ok: Boolean(sitekey) && sitekey === process.env.PUBLIC_TURNSTILE_SITE_KEY,
+      detail: sitekey ? "widget present" : "missing widget",
+    });
+  }
+  // Astro dev serves files directly. Only the packaged Worker negotiates Markdown.
+  if (overrides.size === 0) {
+    return checks;
+  }
+  // Tags also have /blog/ URLs. Only articles have an export in llms.txt.
+  const [sitemap, index] = await Promise.all([
+    probe(t.base + "/sitemap-0.xml"),
+    probe(t.base + "/llms.txt"),
+  ]);
+  const articlePath =
+    "status" in sitemap &&
+    sitemap.status === 200 &&
+    "status" in index &&
+    index.status === 200
+      ? Array.from(
+          sitemap.body.matchAll(
+            /<loc>https?:\/\/[^/<>]+(\/blog\/[^<]+)<\/loc>/g,
+          ),
+          (match) => match[1],
+        ).find((slug) => index.body.includes(slug + "/index.md"))
+      : undefined;
+  if (!articlePath) {
+    checks.push({
+      label: "Discover a blog article",
+      ok: false,
+      detail: "No article shared by sitemap-0.xml and llms.txt",
+    });
+    return checks;
+  }
+  const [html, markdown] = await Promise.all([
+    probe(t.base + articlePath),
+    probe(t.base + articlePath, {
+      headers: { Accept: "text/markdown" },
+    }),
+  ]);
+  checks.push(
+    {
+      label: `GET ${articlePath} serves HTML`,
+      ok:
+        "status" in html &&
+        html.status === 200 &&
+        html.headers.get("content-type")?.startsWith("text/html") === true &&
+        html.body.includes("<article"),
+      detail: describe(html),
+    },
+    {
+      label: `GET ${articlePath} negotiates Markdown`,
+      ok:
+        "status" in markdown &&
+        markdown.status === 200 &&
+        markdown.headers.get("content-type")?.startsWith("text/markdown") ===
+          true &&
+        /\baccept\b/i.test(markdown.headers.get("vary") ?? "") &&
+        markdown.body.includes(articlePath + "/index.md"),
+      detail: describe(markdown),
+    },
+  );
+  return checks;
 }
 
 /**

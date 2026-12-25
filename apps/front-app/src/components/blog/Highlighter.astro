@@ -1,0 +1,151 @@
+---
+interface Props {
+  english: boolean;
+}
+const { english } = Astro.props;
+---
+
+<div class="markers" hidden>
+  <button type="button" class="text-link mark">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      aria-hidden="true"
+    >
+      <path d="m6 13 10-10 5 5-10 10-5-5Zm1 1-3 3v2h3l3-3M2 22h20" />
+    </svg>
+    {english ? "Highlight" : "Surligner"}
+  </button>
+  <button
+    type="button"
+    class="text-link undo"
+    disabled
+    aria-label={
+      english ? "Undo last highlight" : "Annuler le dernier surlignage"
+    }
+  >
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      aria-hidden="true"
+    >
+      <path d="M9 5 3 11l6 6M4 11h10q7 0 7 9" />
+    </svg>
+  </button>
+  <span role="status"></span>
+</div>
+<script>
+  const tools = document.querySelector<HTMLElement>(".markers");
+  const mark = tools?.querySelector("button");
+  const undo = tools?.querySelector<HTMLButtonElement>(".undo");
+  const feedback = tools?.querySelector("span");
+  const body = document.querySelector(".article-body");
+  if (
+    tools &&
+    mark &&
+    undo &&
+    feedback &&
+    body &&
+    "highlights" in CSS &&
+    typeof Highlight === "function"
+  ) {
+    tools.hidden = false;
+    const highlights = new Highlight();
+    CSS.highlights.set("ink", highlights);
+    const english = document.documentElement.lang === "en";
+    const hint = english
+      ? "Select text in the article first."
+      : "Sélectionnez un passage de l’article.";
+    let selected: Range | undefined;
+    document.addEventListener("selectionchange", () => {
+      const selection = document.getSelection();
+      if (selection?.rangeCount && !selection.isCollapsed) {
+        const range = selection.getRangeAt(0);
+        selected = body.contains(range.commonAncestorContainer)
+          ? range.cloneRange()
+          : undefined;
+      } else if (!tools.contains(document.activeElement)) {
+        selected = undefined;
+      }
+      mark.classList.toggle("ready", Boolean(selected));
+      feedback.textContent = "";
+    });
+    mark.addEventListener("pointerdown", (event) => event.preventDefault());
+    mark.addEventListener("click", () => {
+      if (!selected) {
+        feedback.textContent = hint;
+        return;
+      }
+      highlights.add(selected);
+      selected = undefined;
+      mark.classList.remove("ready");
+      document.getSelection()?.removeAllRanges();
+      undo.disabled = false;
+    });
+    undo.addEventListener("click", () => {
+      const last = Array.from(highlights).at(-1);
+      if (last) {
+        highlights.delete(last);
+      }
+      if (!highlights.size) {
+        mark.focus({ preventScroll: true });
+        undo.disabled = true;
+      }
+    });
+  }
+</script>
+
+<style>
+  .markers:not([hidden]) {
+    display: flex;
+    align-items: center;
+  }
+  .mark {
+    gap: 0.5rem;
+  }
+  .mark.ready {
+    color: var(--accent);
+  }
+  .undo {
+    width: 44px;
+  }
+  .undo:disabled {
+    opacity: 0.35;
+  }
+  span:not(:empty) {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    padding: 0.6rem;
+    color: var(--ink);
+    background: var(--wash);
+    font-size: 0.875rem;
+  }
+  @media (max-width: 33rem) {
+    .mark svg {
+      width: 18px;
+    }
+    .mark {
+      font-size: 0.8rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mark svg {
+      transition: transform 260ms var(--ease-ui-out);
+    }
+    .mark:is(:focus-visible, .ready) svg {
+      transform: translateY(-3px) rotate(-8deg);
+    }
+    .mark:active svg {
+      transform: translateX(5px);
+    }
+  }
+</style>

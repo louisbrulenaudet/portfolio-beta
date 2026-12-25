@@ -1,0 +1,113 @@
+---
+import Arrow from "@/components/ui/Arrow.astro";
+import { projects } from "@/data/projects";
+import { getBlogPostUrl } from "@/utils/blog";
+---
+
+<section id="projets" aria-labelledby="projects-heading">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-x-4">
+    <h2 id="projects-heading">Projets sélectionnés</h2>
+    <a class="text-link" href="https://github.com/louisbrulenaudet">
+      GitHub <Arrow />
+    </a>
+  </div>
+  {projects.map((project, index) => (
+    <article id={project.id} tabindex="-1">
+      <a href={`https://github.com/louisbrulenaudet/${project.id}`}>
+        <span aria-hidden="true" class="number">
+          0{index + 1}
+        </span>
+        <h3>
+          {project.name}
+          <span class="sr-only"> sur GitHub</span>
+        </h3>
+        <Arrow />
+      </a>
+      <div>
+        <p class="leading-relaxed text-foreground-secondary">
+          {project.description}
+        </p>
+        {"article" in project && (
+          <a
+            class="text-link mt-1"
+            href={getBlogPostUrl(project.article)}
+            hreflang="en"
+          >
+            Lire l’article (EN) <Arrow />
+          </a>
+        )}
+      </div>
+    </article>
+  ))}
+</section>
+<style>
+  article {
+    padding: 2.5rem 0;
+    position: relative;
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: 1fr 40%;
+    align-items: center;
+    border-top: 1px solid var(--line);
+  }
+  article:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  article > a {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.6rem, 2vw, 2rem);
+  }
+  article:target {
+    background: var(--wash);
+    border-color: var(--accent);
+  }
+  article:target h3,
+  article > a:is(:hover, :focus-visible) {
+    color: var(--accent);
+  }
+  h3 {
+    font: 600 clamp(1.75rem, 4.35vw, 4.2rem)/1.04 var(--font-sans);
+  }
+  .number {
+    color: var(--muted);
+    font:
+      0.8rem ui-monospace,
+      monospace;
+  }
+  @media (max-width: 54rem) {
+    h2 {
+      font-size: clamp(1.2rem, 6.4vw, 1.7rem);
+    }
+    article {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      padding: 1.5rem 0;
+    }
+    h3 {
+      font-size: clamp(1.7rem, 7vw, 2.3rem);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    h3 {
+      transition: transform 0.4s var(--ease-ui-out);
+    }
+    article::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      height: 1px;
+      background: var(--accent);
+      inset-inline: 0;
+      transform-origin: left;
+      transform: scaleX(0);
+      transition: transform 0.65s var(--ease-ui-out);
+    }
+    article:is(:hover, :focus-within)::before {
+      transform: scaleX(1);
+    }
+    article:is(:hover, :focus-within) h3 {
+      transform: translateX(0.1em);
+    }
+  }
+</style>

@@ -101,7 +101,7 @@ While any changeset sits on `main`, the `Release` workflow keeps a `chore: relea
 - **Merge it only after the latest `Release` run on `main` has finished.** Otherwise a PR merged just before shows up in this release's code but in the next release's notes. "Require branches to be up to date before merging" makes GitHub enforce this.
 - **Release small and often**: merge it at least daily while it holds a real changeset, and right after any fix that must ship.
 - **Hotfix**: a normal PR with a `patch` changeset, then merge the release PR. If `main` holds work that must not ship yet, revert that work first; its changeset leaves with it.
-- **Undo after a release**: a revert PR with its own `patch` changeset (`Revert …`), or the rollback in `.claude/rules/ops/release.md` for an emergency.
+- **Undo after a release**: a revert PR with its own `patch` changeset (`Revert …`), or the rollback in `.codex/instructions/ops/release.md` for an emergency.
 - **No prereleases**: CD refuses pre-mode tags. Test a branch with a Worker Preview.
 
 Local preview of the version bump, without touching the tree: `pnpm release:status`. `changeset version` is CI's job.
@@ -117,4 +117,4 @@ Local preview of the version bump, without touching the tree: `pnpm release:stat
 | A Dependabot PR fails `release:check`                            | The `CHANGESET_BOT_TOKEN` Dependabot secret is expired or lacks access: renew it, or add the changeset to the branch by hand. Without the secret, Dependabot PRs pass with a warning and their bumps ship without a note |
 | The release PR only deletes empty changesets                     | It releases nothing; merge it to clear the queue                                                                                                                                                                         |
 
-Pipeline internals, invariants, and recovery: [`.claude/rules/ops/release.md`](../.claude/rules/ops/release.md).
+Pipeline internals, invariants, and recovery: [`.codex/instructions/ops/release.md`](../.codex/instructions/ops/release.md).

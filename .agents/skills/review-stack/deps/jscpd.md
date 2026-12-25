@@ -3,7 +3,7 @@ id: jscpd
 summary: .jscpd.json, the PR duplication diff, the whole-repo local scan
 families: [toolchain]
 packages: [jscpd]
-paths: [.jscpd.json, .github/workflows/quality.yml, .github/actions/quality/**, .claude/rules/ops/quality-report.md]
+paths: [.jscpd.json, .github/workflows/quality.yml, .github/actions/quality/**, .codex/instructions/ops/quality-report.md]
 ---
 
 # jscpd
@@ -22,7 +22,7 @@ Copy/paste detection: the report-only whole-repo scan and the PR `Code quality` 
 - [.jscpd.json](../../../../.jscpd.json) - `format`, `ignore`
 - Root script `jscpd` in [package.json](../../../../package.json)
 - The two jscpd steps in [quality.yml](../../../../.github/workflows/quality.yml) and the parser in [build-report.mjs](../../../../.github/actions/quality/build-report.mjs) (`jscpd-report.json` shape)
-- [.claude/rules/ops/quality-report.md](../../../../.claude/rules/ops/quality-report.md) ↔ `.cursor/rules/ops/quality-report.mdc`
+- [.codex/instructions/ops/quality-report.md](../../../../.codex/instructions/ops/quality-report.md)
 
 ## Probe
 
@@ -46,5 +46,5 @@ Workflow hardening (pins, permissions, triggers) belongs to rule `ops/ci`; unuse
 
 ## Accepted
 
-- jscpd is report-only, never in `check` or `ci` ([quality-report.md](../../../../.claude/rules/ops/quality-report.md)).
+- jscpd is report-only, never in `check` or `ci` ([quality-report.md](../../../../.codex/instructions/ops/quality-report.md)).
 - Every `ignore` entry is justified in the `.jscpd.json` section of that rule.

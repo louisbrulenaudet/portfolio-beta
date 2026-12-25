@@ -1,4 +1,5 @@
 import { AppEnvironment } from "@repo/enums-common";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   isAllowedCorsOrigin,
@@ -78,6 +79,24 @@ describe("resolveCorsOrigins", () => {
 });
 
 describe("isAllowedCorsOrigin", () => {
+  it("keeps preview wildcards within a single DNS label", () => {
+    fc.assert(
+      fc.property(fc.stringMatching(/^[a-z0-9][a-z0-9-]{0,39}$/u), (slug) => {
+        const allowed = [PREVIEW_PATTERN];
+        expect(
+          isAllowedCorsOrigin(PREVIEW_PATTERN.replace("*", slug), allowed),
+        ).toBe(true);
+        for (const separator of [".", "/", "@", ":"]) {
+          const origin = PREVIEW_PATTERN.replace(
+            "*",
+            slug + separator + "extra",
+          );
+          expect(isAllowedCorsOrigin(origin, allowed)).toBe(false);
+        }
+      }),
+    );
+  });
+
   it.each([
     ["https://app.example.com", ["https://app.example.com"], true],
     ["https://app.example.com.evil", ["https://app.example.com"], false],

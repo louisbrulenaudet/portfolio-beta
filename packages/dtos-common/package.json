@@ -3,6 +3,7 @@
   "description": "Shared Zod wire contracts for HTTP, RPC, queue, and webhook boundaries.",
   "version": "0.0.0",
   "dependencies": {
+    "@repo/enums-common": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {

@@ -3,7 +3,7 @@ id: turborepo
 summary: task graph, caching, boundaries, `--affected`
 families: [toolchain]
 packages: [turbo]
-paths: [turbo.json, **/turbo.json, .github/workflows/ci.yml, .claude/rules/core/turborepo.md, .claude/rules/core/boundaries.md]
+paths: [turbo.json, **/turbo.json, .github/workflows/ci.yml, .codex/instructions/core/turborepo.md, .codex/instructions/core/boundaries.md]
 ---
 
 # Turborepo
@@ -23,7 +23,7 @@ Turborepo: task-graph correctness, cache effectiveness, boundaries enforcement, 
 - Root [turbo.json](../../../../turbo.json) - task pipeline, `boundaries.tags`
 - Per-app/package `turbo.json` (`"extends": ["//"]`, `tags`) under `apps/*`, `packages/*`
 - Root scripts using turbo filters in [package.json](../../../../package.json); CI `--affected` phase in [.github/workflows/ci.yml](../../../../.github/workflows/ci.yml)
-- [.claude/rules/core/turborepo.md](../../../../.claude/rules/core/turborepo.md) (remote-cache provisioning, `//#` root tasks)
+- [.codex/instructions/core/turborepo.md](../../../../.codex/instructions/core/turborepo.md) (remote-cache provisioning, `//#` root tasks)
 
 ## Probe
 
@@ -48,5 +48,5 @@ Workflow-level CI structure beyond turbo invocations is out of scope (`/review c
 
 ## Accepted
 
-- Task rationale in [.claude/rules/core/turborepo.md](../../../../.claude/rules/core/turborepo.md) (`//#` root tasks, cache inputs) and tag rationale in [core/boundaries.md](../../../../.claude/rules/core/boundaries.md).
+- Task rationale in [.codex/instructions/core/turborepo.md](../../../../.codex/instructions/core/turborepo.md) (`//#` root tasks, cache inputs) and tag rationale in [core/boundaries.md](../../../../.codex/instructions/core/boundaries.md).
 - `apps/front-app/turbo.json` lists the `VITE_*` build env names that framework inference already adds: the list documents what reaches the build, so a new `VITE_*` key is added there too.

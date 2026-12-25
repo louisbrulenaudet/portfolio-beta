@@ -4,12 +4,7 @@
   "dependencyGroups": [
     {
       "aliasName": "sentry-sdk",
-      "dependencies": [
-        "@sentry/cloudflare",
-        "@sentry/hono",
-        "@sentry/react",
-        "@sentry/vite-plugin"
-      ]
+      "dependencies": ["@sentry/cloudflare", "@sentry/hono"]
     }
   ],
   "versionGroups": [

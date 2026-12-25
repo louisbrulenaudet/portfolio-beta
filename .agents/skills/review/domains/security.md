@@ -1,7 +1,6 @@
 ---
 id: security
-summary: trust boundaries, CORS/CSRF, validation, secrets and sensitive-data leakage, headers, RPC/webhook/queue/MCP surfaces, SPA client-side, supply chain
-model: sonnet
+summary: trust boundaries, CORS/CSRF, validation, secrets and sensitive-data leakage, headers, RPC/webhook/queue/MCP surfaces, frontend client-side, supply chain
 ---
 
 # Security
@@ -10,8 +9,8 @@ Can an untrusted caller cross a trust boundary it should not - forge a request, 
 
 ## Ground truth
 
-- Guardrails [core/guardrails](../../../../.claude/rules/core/guardrails.md): Sensitive data, Least privilege for model-facing surfaces, Respect the boundaries.
-- Rules: [backend/hono-gateway](../../../../.claude/rules/backend/hono-gateway.md) (Middleware order, Errors, Validation, Observability), [backend/workers-config](../../../../.claude/rules/backend/workers-config.md) (Secrets vs vars, Preview branch), [backend/service-bindings](../../../../.claude/rules/backend/service-bindings.md), [ops/previews](../../../../.claude/rules/ops/previews.md), [frontend/react](../../../../.claude/rules/frontend/react.md) (client env), [frontend/vite-config](../../../../.claude/rules/frontend/vite-config.md) (`_headers`, `clientAuth`).
+- Guardrails [core/guardrails](../../../../.codex/instructions/core/guardrails.md): Sensitive data, Least privilege for model-facing surfaces, Respect the boundaries.
+- Rules: [backend/hono-gateway](../../../../.codex/instructions/backend/hono-gateway.md) (Middleware order, Errors, Validation, Observability), [backend/workers-config](../../../../.codex/instructions/backend/workers-config.md) (Secrets vs vars, Preview branch), [backend/service-bindings](../../../../.codex/instructions/backend/service-bindings.md), [ops/previews](../../../../.codex/instructions/ops/previews.md), [frontend/astro](../../../../.codex/instructions/frontend/astro.md) (client env), [frontend/vite-config](../../../../.codex/instructions/frontend/vite-config.md).
 - Cloudflare `security-audit` companions - read the **Core discipline** and **Validation** sections of each that applies; never edit them (vendored, hash-pinned in `skills-lock.json`):
   - always: [WEB-PROTOCOL-AND-AUTH.md](../../security-audit/WEB-PROTOCOL-AND-AUTH.md)
   - `front-*` in scope: [CLIENT-SIDE.md](../../security-audit/CLIENT-SIDE.md)
@@ -40,10 +39,10 @@ Escalate - one line in the reply, not a finding - to `/security-audit` when the 
 - **Webhooks**: signature verified over the **raw** body, bound to timestamp and event type, with a replay window and a constant-time compare (`crypto.subtle.timingSafeEqual`), all before parsing or any side effect; the secret is a `bindings.secret()`.
 - **Queues**: at-least-once delivery handled by an idempotency key checked before side effects; poison messages bounded (retries, DLQ); nothing sensitive lands in a DLQ or retry payload without a retention rule.
 - **MCP and model-facing tools**: read/query-oriented only (guardrails); each tool handler re-checks the requester's permission on the named resource (confused deputy); approval binds the full argument object; the Zod schema and the handler agree; tool descriptions and metadata are never policy; per-request budget on loops and paid calls; document text is untrusted input, never instructions.
-- **Headers and edge**: `apiSecureHeaders` on the gateway per rule `backend/hono-gateway`; the SPA's CSP / HSTS come from the generated `_headers`, which covers static assets only; `Server-Timing` dev-only; rate limits and URL building use `CF-Connecting-IP` and configured origins, never `Host` / `X-Forwarded-*`; a `ratelimit` binding on abuse-prone routes; a missing header with no exploit path is Hardening.
+- **Headers and edge**. Check the gateway middleware, static `_headers` and generated Worker responses independently. Verify CSP origins, CORS, cache isolation, redirects and 404s.
 - **Secrets and sensitive data**: no secret in code, `bindings.text()`, client bundle, logs, error bodies, or URLs; no user or tenant identifier in logs, trace attributes, cache keys, or error bodies; the request id is minted per request, never read from inbound headers; Sentry `dataCollection` stays locked down and console breadcrumbs dropped; validation failures are never logged; error messages stay generic with `requestId`; random tokens from Web Crypto, never `Math.random()`.
-- **Previews and dev surfaces**: Previews are public until Cloudflare Access guards the `front-app` ones (Needs validation for the Access policy; when Access fronts a Worker, it validates `Cf-Access-Jwt-Assertion`); the echo route's production gate; `clientAuth: false` never set on Vite devtools; no debug, env-dump, or test-only route reachable in a deployed mode.
-- **SPA client-side**: no `dangerouslySetInnerHTML` on untrusted data; `redirect` / `next` search params cannot produce `javascript:` or off-site navigation; `postMessage` listeners check an exact origin; `VITE_*` values are public by construction; auth tokens and the query cache are cleared on logout once auth exists.
+- **Previews and dev surfaces**: Previews are public until Cloudflare Access guards the `front-app` ones (Needs validation for the Access policy; when Access fronts a Worker, it validates `Cf-Access-Jwt-Assertion`); no debug, env-dump, or test-only route reachable in a deployed mode.
+- **frontend client-side**: no `set:html` on untrusted data; `redirect` / `next` search params cannot produce `javascript:` or off-site navigation; `postMessage` listeners check an exact origin; `VITE_*` values are public by construction; auth tokens and the query cache are cleared on logout once auth exists.
 - **Supply chain**: `pnpm run audit` high/critical findings that are **reachable** from shipped code; a CVE with no reachable path is Hardening; lockfile integrity; the `pnpm-workspace.yaml` supply-chain policy (`permissions` + `strictDepBuilds`, `minimumReleaseAge`, `trustPolicy`, `blockExoticSubdeps`) is not loosened, and a new `permissions` grant (`build` or `skills`) or release-age exclusion has a reason.
 - **Obvious things**: security `TODO` / `FIXME`, `eval` / `new Function`, commented-out checks, a secret-shaped literal in history.
 
@@ -57,5 +56,5 @@ A control defeated (CORS with credentials reflecting any origin, CSRF gate bypas
 
 ## Accepted
 
-- Middleware order, CSP `default-src 'none'` on JSON, CORP `same-origin`, dev-only permissive CORS: rule [backend/hono-gateway](../../../../.claude/rules/backend/hono-gateway.md).
-- Preview CORS wildcard honored only under `PREVIEW`: rule [backend/workers-config](../../../../.claude/rules/backend/workers-config.md).
+- Middleware order, CSP `default-src 'none'` on JSON, CORP `same-origin`, dev-only permissive CORS: rule [backend/hono-gateway](../../../../.codex/instructions/backend/hono-gateway.md).
+- Preview CORS wildcard honored only under `PREVIEW`: rule [backend/workers-config](../../../../.codex/instructions/backend/workers-config.md).

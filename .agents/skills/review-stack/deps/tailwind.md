@@ -3,7 +3,7 @@ id: tailwind
 summary: v4 CSS-first config, Vite plugin, class hygiene
 families: [frontend]
 packages: [tailwindcss, @tailwindcss/vite, eslint-plugin-better-tailwindcss]
-paths: [apps/front-*/src/**/*.css, .claude/rules/frontend/tailwind.md, .claude/rules/quality/lint-config.md]
+paths: [apps/front-*/src/**/*.css, .codex/instructions/frontend/tailwind.md, .codex/instructions/quality/lint-config.md]
 ---
 
 # Tailwind CSS
@@ -21,9 +21,9 @@ Tailwind CSS v4 in `front-app`: CSS-first configuration, build integration, and 
 ## Scope
 
 - Global stylesheet entry (`apps/front-app/src/**/*.css`, `@import "tailwindcss"` / `@theme` blocks)
-- [apps/front-app/vite.config.ts](../../../../apps/front-app/vite.config.ts) (`@tailwindcss/vite` position)
+- [apps/front-app/astro.config.mjs](../../../../apps/front-app/astro.config.mjs) (`@tailwindcss/vite` position)
 - Dark-mode strategy; class usage across [apps/front-app/src/](../../../../apps/front-app/src/)
-- [.claude/rules/frontend/tailwind.md](../../../../.claude/rules/frontend/tailwind.md) ↔ `.cursor` twin; the `better-tailwindcss` rule set and its rationale in [lint-config.md](../../../../.claude/rules/quality/lint-config.md)
+- [.codex/instructions/frontend/tailwind.md](../../../../.codex/instructions/frontend/tailwind.md); the `better-tailwindcss` rule set and its rationale in [lint-config.md](../../../../.codex/instructions/quality/lint-config.md)
 
 ## Probe
 
@@ -47,4 +47,4 @@ The better-tailwindcss lint rules and `entryPoint` context resolution belong to 
 
 ## Accepted
 
-- Token and dark-mode decisions in [.claude/rules/frontend/tailwind.md](../../../../.claude/rules/frontend/tailwind.md).
+- Token and dark-mode decisions in [.codex/instructions/frontend/tailwind.md](../../../../.codex/instructions/frontend/tailwind.md).

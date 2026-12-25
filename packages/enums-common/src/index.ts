@@ -2,7 +2,6 @@ export {
   AppEnvironment,
   allowsWildcardCorsOrigins,
   isStrictCorsAppEnvironment,
-  parseAppEnvironment,
 } from "./app-environment.ts";
 export {
   CORS_ALLOWED_HEADERS,
@@ -14,3 +13,4 @@ export {
   parseHttpMethod,
   isUnsafeHttpMethod,
 } from "./http-method.ts";
+export { Subject, getSubjectLabel, TURNSTILE_FAILED } from "./contact.ts";

@@ -1,0 +1,182 @@
+---
+import { Image } from "astro:assets";
+import hugging from "@/assets/hugging.webp";
+import ContactForm from "@/components/contact/ContactForm.astro";
+import BaseHead from "@/components/layout/BaseHead.astro";
+import Footer from "@/components/layout/Footer.astro";
+import Header from "@/components/layout/Header.astro";
+import Arrow from "@/components/ui/Arrow.astro";
+import SkipLink from "@/components/ui/SkipLink.astro";
+import { config } from "@/config";
+import { TURNSTILE_SITE_KEY } from "@/constants/contact";
+import { serializeJsonLd } from "@/utils/serialize-json-ld";
+import { buildBreadcrumbList } from "@/utils/structured-data";
+import { formatPageTitle } from "@/utils/title";
+import { getCanonicalUrl } from "@/utils/url";
+
+const pageTitle = "Contact";
+const description =
+  "Écrivez à Louis Brulé Naudet pour discuter d’un article, d’une collaboration ou d’un projet de recherche en droit et en intelligence artificielle.";
+const email = "contact@louisbrulenaudet.com";
+const contactUrl = getCanonicalUrl("/contact", config.siteUrl).toString();
+---
+
+<!doctype html>
+<html lang="fr" dir="ltr" class="bg-background">
+  <head>
+    <BaseHead title={formatPageTitle(pageTitle)} description={description} />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={serializeJsonLd({
+        "@context": "https://schema.org",
+        "@type": "ContactPage",
+        "@id": `${config.siteUrl}/contact#contactpage`,
+        name: pageTitle,
+        description: description,
+        url: contactUrl,
+        inLanguage: "fr",
+        about: {
+          "@type": "Person",
+          "@id": `${config.siteUrl}/#person`,
+          name: config.authorName,
+          url: config.siteUrl,
+        },
+        isPartOf: { "@id": `${config.siteUrl}/#website` },
+        breadcrumb: buildBreadcrumbList([
+          { name: "Accueil", url: config.siteUrl },
+          { name: "Contact", url: contactUrl },
+        ]),
+      })}
+    />
+    <slot name="head" />
+  </head>
+  <body class="bg-background">
+    <SkipLink href="#main" />
+    <Header />
+    <main id="main">
+      <div class="shell">
+        <h1>
+          Écrivez-moi.
+          <Image
+            src={hugging}
+            loading="eager"
+            alt=""
+            width={230}
+            height={230}
+          />
+        </h1>
+        <div class="contact">
+          <p>
+            Pour discuter d’un article, d’un projet de recherche ou d’une
+            collaboration.
+          </p>
+          <div class="actions">
+            <a class="address" href={`mailto:${email}`}>
+              {email} <Arrow />
+            </a>
+            <button type="button" class="text-link" hidden>
+              Copier l’adresse
+            </button>
+            <span
+              class="text-sm text-foreground-secondary"
+              role="status"
+            ></span>
+          </div>
+        </div>
+        {TURNSTILE_SITE_KEY && <ContactForm />}
+      </div>
+    </main>
+    <Footer />
+    <script>
+      import "../scripts/contact/index.ts";
+      const copyAddress =
+        document.querySelector<HTMLButtonElement>(".actions button");
+      const feedback = document.querySelector(".actions span");
+      const address = document.querySelector(".address")?.textContent?.trim();
+      if (copyAddress && feedback && address && navigator.clipboard) {
+        copyAddress.hidden = false;
+        copyAddress.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(address);
+            feedback.textContent = "Adresse copiée.";
+          } catch {
+            feedback.textContent = "Copie impossible. Sélectionnez l’adresse.";
+          }
+        });
+      }
+    </script>
+    <slot name="scripts" />
+  </body>
+</html>
+<style>
+  main {
+    padding: clamp(8rem, 14vw, 12rem) 0 4rem;
+  }
+  .shell {
+    margin-bottom: clamp(3rem, 7vw, 7rem);
+  }
+  h1 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: clamp(2.4rem, 12.5vw, 11rem);
+    letter-spacing: -0.056em;
+    line-height: 1.05;
+  }
+  h1 img {
+    width: 1.28em;
+    height: auto;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    h1 img {
+      transition: rotate 0.5s var(--ease-ui-out);
+    }
+    h1:hover img {
+      rotate: -28deg;
+    }
+  }
+  .contact {
+    margin-top: 3rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2rem;
+  }
+  p {
+    max-width: 20em;
+    font-size: clamp(1.2rem, 2vw, 1.7rem);
+    letter-spacing: -0.035em;
+    line-height: 1.33;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 1rem;
+  }
+  .address {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    width: 100%;
+    color: var(--accent);
+    font-size: clamp(1rem, 3vw, 2.4rem);
+    letter-spacing: -0.045em;
+    overflow-wrap: anywhere;
+  }
+  .address:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .actions button[hidden] {
+    display: none;
+  }
+  @media (min-width: 55rem) {
+    .actions {
+      max-width: 52%;
+    }
+  }
+</style>

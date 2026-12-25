@@ -31,13 +31,12 @@ export function sentryMiddleware<Bindings extends BaseBindings>(
     dsn: env.SENTRY_DSN,
     environment: env.ENVIRONMENT,
     release,
-    // A rate, not a sampler: a sampler's return value replaces the SPA's sampling decision.
+    // A custom sampler would override the upstream sampling decision.
     tracesSampleRate: FULL_TRACING_ENVIRONMENTS.has(env.ENVIRONMENT)
       ? 1
       : SAMPLED_TRACES_RATE,
     dataCollection: DATA_COLLECTION,
-    // Console text can carry sensitive user data; errorHandler already logs
-    // the stack to Workers Observability.
+    // Console text can carry sensitive user data.
     beforeBreadcrumb: (breadcrumb) =>
       breadcrumb.category === "console" ? null : breadcrumb,
   }));

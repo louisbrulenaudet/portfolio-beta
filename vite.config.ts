@@ -2,7 +2,7 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   staged: {
-    "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}": [
+    "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,astro}": [
       "pnpm exec oxlint --fix --no-error-on-unmatched-pattern",
       "pnpm exec oxfmt --no-error-on-unmatched-pattern",
     ],

@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 #
-# Claude Code and Codex (Cursor has no before-file-edit event); stdout stays silent.
+# Codex; stdout stays silent.
 # Scope and rationale: hooks/AGENTS.md, "Content guard".
 
 HOOK_LIB="${0%/*}/../lib"
@@ -23,7 +23,7 @@ scan() {
   # grep returns 1 for a clean scan. Other failures must deny the write.
   if sc_matches=$(printf '%s\n' "$CONTENT" | grep -nE -e "$2" 2>/dev/null); then
     sc_lines=$(printf '%s\n' "$sc_matches" | cut -d: -f1 | tr '\n' ' ')
-    emit_deny "Blocked: this write appears to contain a live credential ($1) at line(s): ${sc_lines% }. File: $FILE. Never commit secrets - see .claude/rules/core/guardrails.md. Put the real value outside the repo - a Worker secret (bindings.secret() in cloudflare.config.ts, set with --secrets-file or cf workers secrets update) or the shell environment for local runs (a gitignored Worker .env; never .dev.vars) - and reference it through the environment; keep only a placeholder in tracked source."
+    emit_deny "Blocked: this write appears to contain a live credential ($1) at line(s): ${sc_lines% }. File: $FILE. Never commit secrets - see .codex/instructions/core/guardrails.md. Put the real value outside the repo - a Worker secret (bindings.secret() in cloudflare.config.ts, set with --secrets-file or cf workers secrets update) or the shell environment for local runs (a gitignored Worker .env; never .dev.vars) - and reference it through the environment; keep only a placeholder in tracked source."
   elif [ "$?" -ne 1 ]; then
     emit_fault "credential scan failed"
   fi

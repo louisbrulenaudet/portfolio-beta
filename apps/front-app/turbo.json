@@ -3,7 +3,14 @@
   "extends": ["//"],
   "tags": ["app"],
   "tasks": {
+    "transit": { "inputs": ["$TURBO_EXTENDS$", "!.env*.example"] },
+    "test": { "inputs": ["$TURBO_EXTENDS$", "!.env*.example"] },
+    "check-types": {
+      "outputs": [],
+      "inputs": ["$TURBO_EXTENDS$", "!.env*.example"]
+    },
     "build": {
+      "outputs": ["$TURBO_EXTENDS$", "dist/**"],
       "inputs": [
         "$TURBO_EXTENDS$",
         ".env",
@@ -11,15 +18,11 @@
         "!.env.example",
         "!.env.*.example"
       ],
-      "env": [
-        "$TURBO_EXTENDS$",
-        "VITE_API_BASE_URL",
-        "VITE_APP_ENVIRONMENT",
-        "VITE_SENTRY_DSN"
-      ]
+      "env": ["$TURBO_EXTENDS$", "PUBLIC_API_URL", "PUBLIC_TURNSTILE_SITE_KEY"]
     },
     "dev": {
-      "description": "cf dev (Vite) on :5174, started together with worker-api#dev.",
+      "env": ["$TURBO_EXTENDS$", "PUBLIC_API_URL", "PUBLIC_TURNSTILE_SITE_KEY"],
+      "description": "Astro dev on :5174, started together with worker-api#dev.",
       "with": ["worker-api#dev"],
       "interruptible": true
     }

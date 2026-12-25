@@ -4,7 +4,7 @@
 
 `worker-api` is the **public HTTP gateway**: **Cloudflare Workers** + **Hono**, built with the Cloudflare Vite plugin and configured in `cloudflare.config.ts`, port **8700** in dev. Entry point for `front-app` over HTTP; coordinates internal Workers via service bindings when those bindings exist.
 
-Starter surface: `GET /api/v1/health` returns `{ status, version }` (semver from `package.json`, inlined at build), and `POST /api/v1/echo` is the `validator()` reference implementation (json + query targets), gated off in production because it reflects caller input without auth or rate limiting. `X-Worker-Version-Id` stays the opaque Worker version id (`CF_VERSION_METADATA`).
+`GET /api/v1/health` returns the release version and the `X-Worker-Version-Id` header for deployment probes. `POST /api/v1/email/send` accepts the shared contact contract.
 
 Rules that load with this app: `backend/hono-gateway` (middleware order, CORS/CSRF, errors, validation), `backend/service-bindings`, `backend/workers-config` and `backend/workers-cache` (with `cloudflare.config.ts`).
 
@@ -49,12 +49,12 @@ apps/worker-api/
 4. A new secret: `bindings.secret()` in `cloudflare.config.ts` with a `bindings.text()` fake in `TEST`, then `pnpm -w types`.
 5. Add the endpoint to the list in `README.md` and to the Starter surface paragraph above.
 6. One Vitest case at the route boundary in `tests/routes/<feature>.test.ts` (rule `quality/testing`).
-7. When the SPA calls it: the service and query options in `apps/front-app/src/services/worker-api/` (front-app `AGENTS.md`, Adding a Feature).
+7. Update the Astro client under `apps/front-app/src/scripts/contact/` together with the shared contract when the contact endpoint changes.
 8. `pnpm run ci`.
 
 ## Security
 
-Before shipping auth or other abuse-prone public writes, add a Workers [Rate Limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) binding and/or zone WAF rules; health-only traffic does not need it yet.
+Check zone WAF rules or a Workers [Rate Limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) binding for the public contact route before enabling delivery.
 
 ## Commands
 
@@ -69,7 +69,12 @@ Before shipping auth or other abuse-prone public writes, add a Workers [Rate Lim
 | `pnpm --filter=worker-api exec hono request /api/v1/health` | Call a route without a dev server: in a `cf` project `hono request` defaults to `--runtime vite`, so the Cloudflare Vite plugin reads `cloudflare.config.ts` and `c.env` has this app's local bindings. The sandbox needs a writable `CLOUDFLARE_DEV_REGISTRY_PATH` (skill `cf`). This is the fast loop between edits, not a replacement for the pool suites |
 | `curl -s http://localhost:8700/api/v1/health` | Call a route on the running dev server: smoke probes, CORS, and local traces (skill `run-app`) |
 | `pnpm -w turbo run test --filter=worker-api` | Vitest Workers pool, vitest run |
+| `pnpm turbo run test:sandbox --filter=worker-api` | Same suites via Hono on Node without a listening socket. Keep `tests/sandbox.ts` aligned with test bindings. The Cloudflare pool remains mandatory for full CI. |
 | `pnpm -w turbo run <upload\|deploy> --filter=worker-api --force` | `cf workers versions create --prebuilt --mode production` (no traffic) / `cf deploy --prebuilt --mode production` (upload + 100%), each after `build` and `check-types`; `--force` skips cache reads, so it never ships a Build Output restored from the remote cache that PR runs can write. Promote or roll back with `cf workers deployments create` (root `README.md`, Releases and deploys) |
 | `pnpm exec wrangler tail worker-api-production` | Live production logs; Wrangler-only, and it cannot target Previews |
 
 Scope `exec` / `run` with `pnpm --filter=worker-api`, never with `-w` as well (root `AGENTS.md`, Scoping): the command would also run at the repo root, which has no `hono` and no `cloudflare.config.ts`.
+
+## Portfolio contact
+
+Keep contact data in request scope. Never record the payload, token, provider response or mailbox in logs or traces. Test the route with mocked upstream calls. See [contact configuration](README.md#contact).

@@ -1,0 +1,761 @@
+---
+import { getImage, Image } from "astro:assets";
+import cushionMesh from "@/assets/cushion.bin?url";
+import editor from "@/assets/editor.svg?url&no-inline";
+import githubMesh from "@/assets/github.bin?url";
+import github from "@/assets/github.webp";
+import huggingMark from "@/assets/hugging-mark.png";
+import huggingMesh from "@/assets/hugging.bin?url";
+import hugging from "@/assets/hugging.webp";
+import computerMesh from "@/assets/laptop.bin?url";
+import laptop from "@/assets/laptop.webp";
+import pair from "@/assets/pair.webp";
+import pythonMesh from "@/assets/python.bin?url";
+import python from "@/assets/python.webp";
+import qontoMark from "@/assets/qonto-mark.webp?url";
+import qonto from "@/assets/qonto.webp";
+import shoeMesh from "@/assets/shoe.bin?url";
+import shoe from "@/assets/shoe.webp";
+import terminalMark from "@/assets/terminal-mark.png";
+import terminal from "@/assets/terminal.webp";
+import tsMark from "@/assets/ts-mark.svg?url&no-inline";
+import typescript from "@/assets/typescript.webp";
+import vinyl from "@/assets/vinyl.glsl?url&no-inline";
+import water from "@/assets/water.glsl?url&no-inline";
+import Arrow from "@/components/ui/Arrow.astro";
+import { config } from "@/config";
+
+const [name, ...lastName] = config.authorName.split(" ");
+const [face, terminalPrint] = await Promise.all(
+  [huggingMark, terminalMark].map((src) =>
+    getImage({ src, width: 320, format: "webp", quality: 90 }),
+  ),
+);
+const logoSizes = "(max-width: 50rem) min(19.2vw, 11.5svh, 6.4rem)";
+const sizes = {
+  laptop: "(max-width: 50rem) min(34.6vw, 12rem), min(22.2vw, 38svh)",
+  shoe: "(max-width: 50rem) min(24vw, 9rem), min(17.4vw, 33svh)",
+  pair: "(max-width: 50rem) min(23vw, 9rem), min(16.4vw, 32svh)",
+  github: `${logoSizes}, min(13.5vw, 27svh)`,
+  hugging: `${logoSizes}, min(14.5vw, 28svh)`,
+  python: "(max-width: 50rem) min(21.2vw, 13svh), min(10.6vw, 20svh)",
+  qonto: `${logoSizes}, min(10.6vw, 20svh)`,
+  typescript: `${logoSizes}, min(10.6vw, 20svh)`,
+  terminal: `${logoSizes}, min(10.6vw, 20svh)`,
+};
+
+const cushionHull = [
+  [-0.155, -0.155, 0.205],
+  [0.155, 0.155, 0.205],
+  [-0.155, 0.155, 0.205],
+  [0.155, -0.155, 0.205],
+  [0, 0, 0.32],
+] as const;
+const objects = [
+  [
+    "laptop",
+    "MacBook Pro noir",
+    laptop,
+    computerMesh,
+    [0.15, -0.09, 0.24, 1.75],
+    [
+      [-0.19, -0.135, 0.19],
+      [0.13, -0.205, 0.19],
+      [-0.13, 0.205, 0.19],
+      [0.205, 0.14, 0.19],
+      [0, 0, 0.26],
+    ],
+    editor,
+  ],
+  [
+    "pair",
+    "Chausson d’escalade gauche",
+    pair,
+    shoeMesh,
+    [0.095, 0.06, -0.25, 1],
+    [
+      [0.06, -0.22, 0.172],
+      [0, 0, 0.164],
+      [-0.05, 0.205, 0.185],
+    ],
+  ],
+  [
+    "shoe",
+    "Chausson d’escalade droit",
+    shoe,
+    shoeMesh,
+    [0.07, -0.12, 0.44, 1],
+    [
+      [-0.1, -0.205, 0.167],
+      [0, 0, 0.165],
+      [0.11, 0.2, 0.17],
+    ],
+  ],
+  [
+    "github",
+    "Bouée GitHub",
+    github,
+    githubMesh,
+    [0.08, -0.09, 0.18, 0.82],
+    [
+      [0, -0.334, 0.096],
+      [-0.194, -0.275, 0.095],
+      [0.194, -0.275, 0.095],
+      [-0.33, -0.105, 0.098],
+      [0.33, -0.105, 0.098],
+      [-0.335, 0.105, 0.093],
+      [0.335, 0.105, 0.093],
+      [-0.207, 0.265, 0.123],
+      [0.207, 0.265, 0.123],
+    ],
+  ],
+  [
+    "hugging",
+    "Bouée Hugging Face",
+    hugging,
+    huggingMesh,
+    [0.09, 0.07, -0.12, 0.74],
+    [
+      [0, -0.018, 0.359],
+      [-0.241, 0.23, 0.157],
+      [0.241, 0.23, 0.157],
+    ],
+    face.src,
+  ],
+  [
+    "python",
+    "Bouée Python",
+    python,
+    pythonMesh,
+    [0.09, -0.13, -0.25, 0.9],
+    [
+      [0, -0.2, 0.213],
+      [0, 0.2, 0.213],
+      [-0.2, 0, 0.21],
+      [0.2, 0, 0.21],
+    ],
+  ],
+  [
+    "qonto",
+    "Bouée Qonto",
+    qonto,
+    cushionMesh,
+    [0.11, 0.05, -0.21, 0.81],
+    cushionHull,
+    qontoMark,
+  ],
+  [
+    "typescript",
+    "Bouée TypeScript",
+    typescript,
+    cushionMesh,
+    [0.08, -0.09, 0.24, 0.81],
+    cushionHull,
+    tsMark,
+  ],
+  [
+    "terminal",
+    "Bouée Terminal de macOS",
+    terminal,
+    cushionMesh,
+    [0.13, 0.08, 0.19, 0.81],
+    cushionHull,
+    terminalPrint.src,
+  ],
+] as const;
+---
+
+<section class="playground" aria-labelledby="name">
+  <div class="intro">
+    <h1 id="name">
+      {name} <span>{lastName.join(" ")}</span>
+    </h1>
+    <p>
+      Ingénieur produit en droit et en IA. Je développe des outils pour explorer
+      la loi et la jurisprudence.
+    </p>
+    <a href="#projets" class="action">
+      Découvrir mes projets <Arrow down />
+    </a>
+  </div>
+  <div class="gear" data-water={water} data-vinyl={vinyl}>
+    {objects.map(
+      ([id, label, image, mesh, [pitch, yaw, roll, mass], hull, decal]) => (
+        <button
+          type="button"
+          class={id}
+          aria-label={label}
+          aria-describedby="gesture"
+          data-mesh={mesh}
+          data-print={decal}
+          data-hull={[[mass, pitch, yaw, roll], ...hull].join(";")}
+          disabled
+        >
+          <span>
+            <Image
+              src={image}
+              alt=""
+              draggable="false"
+              loading="eager"
+              fetchpriority={id === "laptop" ? "high" : "auto"}
+              widths={
+                id === "laptop"
+                  ? [160, 256, 360, 416, image.width]
+                  : [160, 256, 360, image.width]
+              }
+              sizes={sizes[id]}
+              format="webp"
+              quality={90}
+            />
+          </span>
+        </button>
+      ),
+    )}
+  </div>
+  <div class="instructions" hidden>
+    <span id="gesture">
+      <span class="touch">Déplacez les objets</span>
+      <span class="keyboard">
+        Flèches · Déplacer
+        <br />
+        Entrée · Animer
+      </span>
+    </span>
+    <input
+      type="checkbox"
+      class="pause"
+      aria-label="Suspendre les vagues"
+      title="Suspendre les vagues"
+    />
+    <button
+      class="reset"
+      type="button"
+      aria-label="Replacer les objets"
+      title="Replacer les objets"
+    >
+      <svg
+        width="19"
+        height="19"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 5v6h6M3.3 11a9 9 0 1 1 1.8 7" />
+      </svg>
+    </button>
+  </div>
+</section>
+<script>
+  import { initPlayground } from "../../scripts/playground";
+  initPlayground();
+</script>
+<style>
+  .playground {
+    isolation: isolate;
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: clamp(30rem, calc(100svh - 6.25rem), 62rem);
+    margin: 0 auto 5rem;
+    width: calc(100% - clamp(1.25rem, 3.8vw, 4rem));
+    overflow: clip;
+    border-radius: clamp(1.25rem, 2vw, 2rem);
+    background:
+      linear-gradient(#0b72ca88, #1cb4e595),
+      url("../../assets/pool.webp") center / cover;
+    box-shadow:
+      0 -3px 10px -2px #001c36a6,
+      0 4px 2px 2px #ffffff94;
+    --accent: #031f39;
+    color: var(--accent);
+  }
+  .playground::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 52% 64% at center,
+      #83eaff65,
+      transparent 83%
+    );
+    box-shadow:
+      inset 0 2px 6px #002c5480,
+      inset 0 13px 22px -8px #00386b90,
+      inset 0 -3px 8px #6effff40;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .playground > :global(canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .intro {
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+    text-align: center;
+    margin-bottom: 1.6rem;
+  }
+  .intro::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -18% -16%;
+    background: radial-gradient(
+      ellipse,
+      #adf8ff40 20%,
+      #8dedff24 50%,
+      transparent 72%
+    );
+  }
+  h1 {
+    background:
+      linear-gradient(#78dcff88 0.7px, transparent 0.7px) 0 0 / 100% 5px,
+      linear-gradient(90deg, #78dcff88 0.7px, transparent 0.7px) 0 0 / 5px 100%,
+      linear-gradient(165deg, #002c61 25%, #084d95 66%, #02234c);
+    background-clip: text;
+    color: transparent;
+    font-size: clamp(3rem, min(7.85vw, 13svh), 9rem);
+    line-height: 0.92;
+    font-weight: 670;
+    letter-spacing: -0.072em;
+    word-spacing: 0.055em;
+  }
+  h1 span {
+    display: block;
+  }
+  @media (forced-colors: active), print {
+    h1 {
+      color: CanvasText;
+      background: none;
+    }
+  }
+  p {
+    max-width: 24em;
+    font-size: clamp(1rem, 1.32vw, 1.25rem);
+    font-weight: 450;
+    letter-spacing: -0.025em;
+    line-height: 1.42;
+    margin: 1.6rem auto 1.65rem;
+    text-wrap: balance;
+  }
+  .action {
+    pointer-events: auto;
+    text-shadow: none;
+    background: var(--accent);
+    color: white;
+    box-shadow:
+      0 7px 14px -5px #003e6e66,
+      inset 0 1px 1px #fff5;
+    gap: 1.25rem;
+    border-radius: 4rem;
+    padding: 1rem 1.6rem;
+    letter-spacing: -0.015em;
+  }
+  .gear {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    pointer-events: none;
+  }
+  .gear button {
+    position: absolute;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .gear button:focus-visible {
+    outline-offset: -0.5rem;
+  }
+  .gear button:enabled {
+    cursor: grab;
+    pointer-events: auto;
+  }
+  .gear button:is(:active, :focus-visible) {
+    z-index: 2;
+  }
+  .gear button:active {
+    cursor: grabbing;
+  }
+  .gear span,
+  .gear :global(canvas),
+  .gear img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .gear span {
+    filter: saturate(1.08) contrast(1.05) drop-shadow(0 2px 2px #002e6059);
+  }
+  .gear :global(canvas) {
+    position: absolute;
+    inset: 0;
+  }
+  .gear :global(canvas[hidden]) {
+    display: none;
+  }
+  .gear span:has(canvas:not([hidden])) img {
+    visibility: hidden;
+  }
+  .laptop {
+    width: min(23%, 38svh);
+    left: 14%;
+    top: 28%;
+  }
+  .shoe {
+    width: min(18%, 33svh);
+    left: 81%;
+    top: 29%;
+  }
+  .pair {
+    width: min(17%, 32svh);
+    left: 91%;
+    top: 21%;
+  }
+  .github {
+    width: min(14%, 27svh);
+    left: 26%;
+    top: 79%;
+  }
+  .hugging {
+    width: min(15%, 28svh);
+    left: 74%;
+    top: 78%;
+  }
+  .python,
+  .typescript,
+  .qonto,
+  .terminal {
+    width: min(11%, 20svh);
+  }
+  .python {
+    left: 31%;
+    top: 16%;
+  }
+  .typescript {
+    left: 68%;
+    top: 15%;
+  }
+  .qonto {
+    left: 9.5%;
+    top: 62%;
+  }
+  .terminal {
+    left: 90%;
+    top: 59%;
+  }
+  .instructions:not([hidden]) {
+    position: absolute;
+    z-index: 3;
+    background: #e9fbffcc;
+    border: 1px solid #fffc;
+    box-shadow:
+      inset 0 1px 1px #fff9,
+      0 2px 8px #003d6922;
+    border-radius: 2rem;
+    padding: 0 0.15rem 0 1rem;
+    font-weight: 500;
+    height: 46px;
+    justify-content: space-between;
+    bottom: clamp(1rem, 3.2svh, 2rem);
+    text-align: center;
+    display: flex;
+    align-items: center;
+    color: #042743;
+    font-size: 0.82rem;
+    letter-spacing: -0.02em;
+  }
+  #gesture {
+    min-width: 8.5rem;
+    padding-right: 1rem;
+    border-right: 1px solid #04274338;
+  }
+  .pause {
+    flex: none;
+    appearance: none;
+    cursor: pointer;
+    width: 44px;
+    height: 44px;
+    background:
+      linear-gradient(currentColor 0 0) 17px center/3px 14px no-repeat,
+      linear-gradient(currentColor 0 0) 24px center/3px 14px no-repeat;
+    border-radius: 50%;
+  }
+  .pause:checked {
+    background: transparent;
+  }
+  .pause:checked::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: currentColor;
+    clip-path: polygon(38% 30%, 72% 50%, 38% 70%);
+  }
+  .pause:focus-visible {
+    box-shadow: inset 0 0 0 2px currentColor;
+    outline-offset: 0;
+  }
+  .reset {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    width: 44px;
+    flex-shrink: 0;
+    height: 44px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .reset:hover,
+    .pause:hover {
+      background-color: #fffa;
+    }
+  }
+  .keyboard,
+  .gear:has(:focus-visible) + div .touch {
+    display: none;
+  }
+  .gear:has(:focus-visible) + div .keyboard {
+    display: inline;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pause,
+    .playground > :global(canvas) {
+      display: none;
+    }
+  }
+  @media (max-width: 50rem) {
+    .playground {
+      height: clamp(30rem, calc(100svh - 5.4rem), 51rem);
+      margin-bottom: 3rem;
+    }
+    .playground::before {
+      background: radial-gradient(
+        ellipse 88% 40% at center,
+        #adf8ff91 5%,
+        #95f2ff63 36%,
+        transparent 95%
+      );
+    }
+    .intro {
+      margin: 0 0 1rem;
+    }
+    h1 {
+      font-size: clamp(2.6rem, 14.5vw, 5.25rem);
+      background-size:
+        100% 4px,
+        4px 100%,
+        100%;
+    }
+    p {
+      font-size: 1rem;
+      margin: 1.25rem auto;
+      max-width: min(23rem, 80vw);
+    }
+    .laptop {
+      width: min(36%, 12rem);
+      left: 19%;
+      top: 15%;
+    }
+    .shoe {
+      width: min(25%, 9rem);
+      left: 71%;
+      top: 15%;
+    }
+    .pair {
+      width: min(24%, 9rem);
+      left: 87%;
+      top: 13%;
+    }
+    .github,
+    .hugging,
+    .qonto,
+    .typescript,
+    .terminal {
+      width: min(20%, 11.5svh, 6.4rem);
+      top: 78%;
+    }
+    .github {
+      left: 11.5%;
+    }
+    .hugging {
+      left: 88.5%;
+    }
+    .python {
+      width: min(22%, 13svh);
+      left: 47%;
+      top: 11%;
+    }
+    .qonto {
+      left: 30%;
+      top: 83%;
+    }
+    .typescript {
+      left: 50%;
+    }
+    .terminal {
+      left: 70%;
+      top: 83%;
+    }
+    .instructions:not([hidden]) {
+      max-width: 90%;
+      font-size: 0.75rem;
+      bottom: 1rem;
+    }
+  }
+  @media (height < 43rem), (max-width: 50rem) and (height < 48rem) {
+    .instructions:not([hidden]) {
+      bottom: 0.45rem;
+    }
+    .intro {
+      margin-bottom: 1.3rem;
+    }
+    p {
+      margin-block: 1rem;
+    }
+
+    .action {
+      padding-block: 0.72rem;
+    }
+    h1 {
+      font-size: min(7.5vw, 13svh);
+    }
+    @media (max-width: 50rem) {
+      .laptop {
+        max-width: 23svh;
+      }
+      .shoe,
+      .pair {
+        max-width: 18svh;
+      }
+      .hugging,
+      .github,
+      .qonto,
+      .typescript,
+      .terminal,
+      .python {
+        min-width: 2.8rem;
+        max-width: 11svh;
+      }
+      h1 {
+        font-size: min(13.5vw, 10svh);
+      }
+      .github,
+      .hugging,
+      .typescript {
+        top: 80%;
+      }
+      .laptop {
+        top: 14%;
+      }
+    }
+  }
+  @media (max-width: 50rem) and (height < 40rem) {
+    .playground {
+      width: calc(100% - 1.5rem);
+    }
+    .intro {
+      margin-bottom: 1.75rem;
+    }
+    p {
+      margin-block: 0.75rem;
+      font-size: 0.9375rem;
+    }
+    .qonto,
+    .terminal {
+      top: 81%;
+    }
+    .gear button {
+      max-width: 10svh;
+    }
+    .gear .laptop {
+      max-width: 20svh;
+    }
+    .gear .shoe,
+    .gear .pair {
+      max-width: 15svh;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .playground:where(
+        :has(.instructions:not([hidden])):not(:has(> canvas:not([hidden])))
+      )::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: inherit;
+      opacity: 0.42;
+      pointer-events: none;
+      animation: swell 6s ease-in-out infinite alternate;
+    }
+    .playground:has(.pause:checked)::after {
+      animation-play-state: paused;
+    }
+    @keyframes swell {
+      from {
+        transform: scale(1.012) translateX(-0.4%);
+      }
+      to {
+        transform: scale(1.032) translateX(0.7%);
+      }
+    }
+    .playground > :global(canvas) {
+      animation: surface 0.36s ease-out;
+    }
+    @keyframes surface {
+      from {
+        opacity: 0;
+      }
+    }
+    .gear button:enabled span {
+      animation: land 0.6s var(--ease-ui-out) backwards;
+
+      transition:
+        scale 0.2s var(--ease-ui-out),
+        opacity 0.22s var(--ease-ui-out);
+    }
+    .playground:has(.reset:active) .gear span {
+      opacity: 0.45;
+      transition-duration: 60ms;
+    }
+    .gear button:nth-child(even) span {
+      animation-delay: 90ms;
+    }
+    .gear button:nth-child(3n) span {
+      animation-delay: 160ms;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .gear button:enabled:hover span {
+        scale: 1.045;
+      }
+      .action:hover svg {
+        transform: translateY(3px);
+      }
+    }
+    .gear button:active span {
+      scale: 1.055;
+      filter: drop-shadow(0 6px 5px #00355b55);
+    }
+    @keyframes land {
+      from {
+        transform: translateY(-2rem) rotate(-13deg) scale(0.8);
+        opacity: 0;
+      }
+    }
+    .action svg {
+      transition: transform 0.28s var(--ease-ui-out);
+    }
+  }
+</style>
