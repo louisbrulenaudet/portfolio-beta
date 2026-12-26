@@ -102,9 +102,10 @@
     "spell:words": "cspell lint --no-progress --no-summary --words-only --unique --gitignore . | sort -f -u",
     "test": "turbo run test --continue=dependencies-successful",
     "test:watch": "turbo run test:watch",
-    "types": "turbo run types --filter='./apps/*'",
+    "types": "turbo run types --filter='./apps/*' && (test -f apps/front-app/.astro/types.d.ts && test -f apps/front-app/.astro/content.d.ts || pnpm --filter=front-app exec astro sync)",
     "update": "pnpm update --recursive --latest",
     "upload": "turbo run upload --filter='./apps/*' --force",
+    "verify:affected": "turbo run check-types test --affected --continue=dependencies-successful --output-logs=errors-only --log-order=grouped",
     "verify:fast": "pnpm run types && turbo run //#lint:agent //#format:check //#deps:check //#deps:format:check --output-logs=errors-only --continue=dependencies-successful && turbo run check-types --affected --output-logs=errors-only"
   }
 }

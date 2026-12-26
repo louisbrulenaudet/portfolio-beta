@@ -95,7 +95,7 @@ pnpm run login:turbo      # optional - turbo login && turbo link, for the Turbo 
 pnpm prepare   # Vite+ pre-commit hook
 ```
 
-Each app's Cloudflare config is a typed `cloudflare.config.ts`, run by the `cf` CLI. `pnpm types` generates the `Env` types of every app with a `types` script into its gitignored `.cloudflare/types/index.d.ts`; `pnpm check-types` runs it first, and `cf dev` / `cf build` refresh it. Run it once after install so the editor sees `Env`, and again after editing a `cloudflare.config.ts`.
+Each app's Cloudflare config is a typed `cloudflare.config.ts`, run by the `cf` CLI. Run `pnpm types` after install and after editing a `cloudflare.config.ts`. It generates each Worker's `Env` in the gitignored `.cloudflare/types/index.d.ts` and runs `astro sync` if the frontend declarations are missing. This lets type-aware lint resolve `astro:content` before the first build.
 
 No env file is needed for a first run. A Worker app takes local secrets from a gitignored `.env` or the shell, never a `.dev.vars`: `SENTRY_DSN=<dsn>` in `apps/worker-api/.env`, or `SENTRY_DSN=<dsn> pnpm dev`, turns on the gateway's Sentry, which stays off when unset. Frontend overrides go in `apps/front-app/.env`, copied from `.env.example`. Every `.env*` file there holds public `PUBLIC_*` values only, and the agent sandbox, which cannot read them, runs the app with `SKIP_ENV_FILES=1` so the Cloudflare Vite plugin skips them instead of aborting.
 
@@ -111,6 +111,7 @@ Work on one app with `pnpm turbo run dev --filter=worker-api`. `pnpm run` lists 
 
 - Run one test with `pnpm --filter=front-app exec vitest run tests/worker.test.ts`. Astro tests run up to two Vitest workers to leave memory for the editor and local servers. Use `--maxWorkers=1` for a smaller footprint.
 - Run `pnpm turbo run check-types test --filter=front-app` to verify one workspace. Use `--concurrency=2` to limit parallel tasks across workspaces. Keep the full CI check before delivery.
+- Run `pnpm run verify:affected` for affected type checks and tests. Turbo reuses cached results and prints failing logs. Inspect the selection with `pnpm run verify:affected --dry`. For a stacked branch, set `TURBO_SCM_BASE` to its parent branch.
 - Run `pnpm lint:agent` for compact diagnostics or `pnpm lint:check` for interactive output. Run both from the repository root.
 - [VS Code workspace settings](.vscode/settings.json) set indentation and line endings. Let Oxfmt sort imports and Tailwind classes (including `cx()`). Disable other import sorters on save. To fix a single file, run `pnpm exec oxlint --fix <file>` then `pnpm exec oxfmt --write <file>` from the root.
 

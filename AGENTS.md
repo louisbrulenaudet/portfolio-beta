@@ -31,13 +31,17 @@ The portfolio uses pnpm, Turborepo, Astro 7 and Tailwind CSS v4. Read the target
 - Run Turbo from the root with `--filter=<pkg>` or `--filter=...pkg...`. Never combine `-w` and `--filter`. Raw package scripts bypass task dependencies. Follow `core/turborepo` and `quality/lint-config`.
 - Tests live in `apps/<app>/tests/`. Apply `quality/testing` before writing tests. Run `pnpm turbo run test --filter=<ws>` or `pnpm --filter=<ws> exec vitest run tests/<path>.test.ts`. Follow skill `run-app` for local checks.
 - Run lint, format and syncpack from the root. Generate Worker types with `pnpm types` before standalone lint in fresh checkouts. After config changes to Workers run `pnpm types` then `pnpm check-types`. Use `pnpm lint:fix` to iterate and finish with `pnpm lint:agent`. Read only its output. Follow `quality/code-style` for suppressions.
-- Iterate with `pnpm run check` or `pnpm run ci:affected`. Spelling, Knip and jscpd are separate diagnostics. Never blanket-ignore findings.
+- Rerun the failing task while fixing it. Keep Turbo cache reads enabled unless fresh execution matters. Use `pnpm run verify:affected` for affected type checks and tests, `pnpm run verify:fast` for static checks and `pnpm run ci:affected` for broader integration checks. Inspect the selection with `--dry` on `verify:affected` and use an explicit workspace filter if an expected task is absent.
+- Spelling, Knip and jscpd are separate diagnostics. Never blanket-ignore findings.
 - If Playwright reports a missing browser, run `pnpm --filter=front-app exec playwright install --only-shell chromium` from the repository root and retry the failed check. Keep the Codex browser cache inside the workspace.
 - Before finishing or opening a PR run `pnpm run ci` or `pnpm run ci:agent`. In restricted environments try `ci:agent` first. If loopback, env files or DNS block it, run `pnpm run ci:sandbox` and report outstanding checks. This covers only part of CI.
 
 ## Agent workflow
 
 - Inspect files before editing. Use `apply_patch` for manual edits. Keep scratch files outside the checkout. Never relax approvals or add broad command prefixes to reduce prompts.
+- Batch independent reads. Use `git cat-file --batch` for multiple Git objects and `rg` for searches across files.
+- Check requested versions in `pnpm-workspace.yaml`, resolutions in `pnpm-lock.yaml` and installed direct dependencies with `pnpm --filter=<ws> list <pkg> --depth=0`. Reserve registry requests for remote information such as releases and advisories.
+- Use background tasks for long checks. Continue independent work and collect results before reporting. Prefer completion notifications. When polling is necessary, bound retries and omit the final sleep.
 - `.codex/hooks.json` loads scoped rules and guides. If context is incomplete, read `.codex/instructions/core/guardrails.md` and `.codex/instructions/quality/{simplicity,reporting}.md`, then workspace guides and matching rules. Read deferred instructions before editing. Reassess paused patches.
 - For agent configuration read `.agents/skills/monorepo-agent-setup/SKILL.md`, `hooks/AGENTS.md` and `core/agent-instructions`. Keep review skills human-invoked.
 - Prefer `openaiDeveloperDocs`, `astro-docs` and `cloudflare-docs` for their stacks. Send only generic queries, never repository content or secrets. Filter long documents and tool output to relevant excerpts. Prefer direct commands and tool sessions over repeated shell setup, redirection or temporary scripts.
